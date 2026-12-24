@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2F6F73" />
+  <title>نطق | منصة الأرطوفونيا التفاعلية</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #F3F8F8;
+      --card: #FFFFFF;
+      --primary: #2F6F73;
+      --primary-dark: #1E4D50;
+      --accent: #F4C44E;
+      --success: #27AE60;
+      --warn: #E67E22;
+      --danger: #E74C3C;
+      --text: #1C2833;
+      --muted: #5D6D7E;
+      --border: #D6E3E3;
+      --radius: 16px;
+      --shadow: 0 10px 24px rgba(47, 111, 115, 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* شاشة الدخول والاختيار */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #2F6F73 0%, #173B3D 100%);
+    }
+    .auth-box {
+      background: var(--card);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 22px;
+      padding: 28px 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    }
+    .auth-box h1 { color: var(--primary-dark); text-align: center; font-size: 1.8rem; }
+    .auth-box .sub { text-align: center; color: var(--muted); font-size: 0.9rem; margin: 6px 0 18px; }
+
+    .role-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .role-btn {
+      border: 2px solid var(--border);
+      background: #F8FBFB;
+      border-radius: 14px;
+      padding: 14px 10px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .role-btn.active {
+      border-color: var(--primary);
+      background: #E6F3F3;
+      color: var(--primary-dark);
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mode-switch button {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #F4F7F7;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-switch button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; color: var(--primary-dark); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1.6px solid var(--border); border-radius: 11px; font-size: 0.95rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    .btn { border: none; padding: 10px 16px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-light { background: #E6EFEF; color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
+
+    /* التطبيق */
+    #appScreen { display: none; }
+    header {
+      background: var(--primary); color: #fff; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      position: sticky; top: 0; z-index: 20; box-shadow: var(--shadow);
+    }
+    .pill { background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 999px; font-size: 0.83rem; font-weight: 700; }
+    main { max-width: 1080px; margin: 0 auto; padding: 18px; }
+    .panel { background: var(--card); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .panel h2 { color: var(--primary-dark); font-size: 1.15rem; margin-bottom: 12px; }
+
+    .letter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .letter-btn {
+      background: #fff; border: 2px solid var(--border); border-radius: 12px; padding: 10px 4px;
+      font-size: 1.45rem; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .letter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .vowel-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+    .vowel-card { background: #F4F9F9; border: 1.5px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; cursor: pointer; }
+    .vowel-card .big { font-size: 1.7rem; font-weight: 800; color: var(--primary-dark); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .patient-card { border: 2px solid var(--border); border-radius: 14px; padding: 14px; background: #FAFCFC; cursor: pointer; }
+    .patient-card.selected { border-color: var(--primary); background: #E7F3F3; }
+
+    .rec-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: #FAFCFC; }
+    .progress-bar { width: 100%; height: 14px; background: #E2ECEC; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.3s; }
+    .badge-status { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: #fff; }
+    .st-mastered { background: var(--success); }
+    .st-improving { background: var(--warn); }
+    .st-retry { background: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <!-- 1. شاشة اختيار الدور وتسجيل الدخول / إنشاء حساب -->
+  <div id="authScreen">
+    <div class="auth-box">
+      <h1>نطق — الأرطوفونيا</h1>
+      <p class="sub">اختر جهتك للدخول أو إنشاء حساب جديد</p>
+
+      <div class="role-picker">
+        <button type="button" class="role-btn active" data-role="child">👶 أنا طفل / ولي أمر</button>
+        <button type="button" class="role-btn" data-role="specialist">🩺 أنا أخصائي</button>
+      </div>
+
+      <div class="mode-switch">
+        <button type="button" class="active" id="modeLoginBtn">تسجيل الدخول</button>
+        <button type="button" id="modeSignupBtn">إنشاء حساب</button>
+      </div>
+
+      <div id="signupFields" style="display:none;">
+        <div class="form-group">
+          <label id="nameLabel">اسم الطفل</label>
+          <input type="text" id="fullNameInput" placeholder="الاسم الكامل" />
+        </div>
+        <div id="childExtraFields">
+          <div class="form-group">
+            <label>العمر</label>
+            <input type="number" id="ageInput" min="1" max="18" placeholder="مثال: 6" />
+          </div>
+          <div class="form-group">
+            <label>التشخيص / الملاحظة</label>
+            <input type="text" id="diagnosisInput" placeholder="مثال: تأخر في النطق" />
+          </div>
+          <div class="form-group">
+            <label>الهدف العلاجي</label>
+            <input type="text" id="goalInput" placeholder="مثال: إتقان الحروف الـ 28" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="emailInput" placeholder="example@mail.com" />
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="passwordInput" placeholder="6 أحرف على الأقل" />
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; margin-top:6px;" id="submitAuthBtn">دخول</button>
+      <p id="authMsg" style="text-align:center; color:var(--danger); font-size:0.85rem; margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <!-- 2. التطبيق الرئيسي -->
+  <div id="appScreen">
+    <header>
+      <div>
+        <strong style="font-size:1.2rem;">نطق — الأرطوفونيا</strong>
+        <div id="userInfo" style="font-size:0.82rem; opacity:0.9;">—</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="pill" id="rolePill">—</span>
+        <button class="btn btn-light btn-sm" id="logoutBtn">خروج</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- واجهة الطفل / الولي -->
+      <section id="childView" style="display:none;">
+        <div class="panel">
+          <h2>تدريب الحروف الـ 28 وتسجيل الصوت</h2>
+          <div class="letter-grid" id="childLetterGrid"></div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <h3 id="childCurrentLetter">—</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="childSpeakBtn">🔊 اسمع</button>
+              <button class="btn btn-danger btn-sm" id="startRecBtn">⏺ سجّل صوتك</button>
+              <button class="btn btn-light btn-sm" id="stopRecBtn" disabled>⏹ إيقاف وحفظ</button>
+            </div>
+          </div>
+
+          <div class="vowel-row" id="childVowelRow"></div>
+          <p id="recStatus" style="font-size:0.86rem; color:var(--muted); margin-top:6px;"></p>
+        </div>
+
+        <div class="panel">
+          <h2>تقييم الأخصائي لحسابي</h2>
+          <div class="progress-bar"><div class="progress-fill" id="childProgressFill"></div></div>
+          <p id="childProgressText" style="font-weight:700; margin-bottom:10px;"></p>
+          <div id="childEvalsList"></div>
+        </div>
+
+        <div class="panel">
+          <h2>تسجيلاتي الصوتية المحفوظة</h2>
+          <div id="childRecordingsList"></div>
+        </div>
+      </section>
+
+      <!-- واجهة الأخصائي -->
+      <section id="specialistView" style="display:none;">
+        <div class="panel">
+          <h2>قائمة الأطفال المسجلين (اضغط لتحليل ملف الطفل)</h2>
+          <div class="grid-2" id="patientsList"></div>
+        </div>
+
+        <div class="panel" id="analysisPanel" style="display:none;">
+          <h2 id="analysisTitle">تحليل الطفل</h2>
+          <div class="progress-bar"><div class="progress-fill" id="specProgressFill"></div></div>
+          <p id="specProgressText" style="font-weight:700; margin-bottom:14px;"></p>
+
+          <h3>التسجيلات الصوتية للطفل</h3>
+          <div id="specRecordingsList" style="margin:10px 0 18px;"></div>
+
+          <h3>إضافة / تحديث تقييم للأخصائي</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>الحرف</label>
+              <select id="evalLetterSelect"></select>
+            </div>
+            <div class="form-group">
+              <label>التقييم</label>
+              <select id="evalStatusSelect">
+                <option value="mastered">✅ متقن</option>
+                <option value="improving">🟡 تحسّن</option>
+                <option value="retry">🔴 يحتاج إعادة</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>ملاحظة وتحليل الأخصائي</label>
+            <input type="text" id="evalNoteInput" placeholder="اكتب ملاحظتك العلاجية..." />
+          </div>
+          <button class="btn btn-success" id="saveEvalBtn">💾 حفظ التقييم</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ====== ضع بيانات مشروعك من Supabase هنا ======
+    const SUPABASE_URL = "https://yfkegqbhjijfkjgqsmuz.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_FijF8b7L-5louSTTF9WHlQ_JpjwVZjO";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const LETTERS = ["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
+    const STATUS_LABELS = { mastered: "✅ متقن", improving: "🟡 تحسّن", retry: "🔴 يحتاج إعادة" };
+
+    let selectedRole = "child";
+    let isSignup = false;
+    let currentUser = null;
+    let currentProfile = null;
+    let activeLetter = LETTERS[0];
+    let selectedPatient = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+
+    // ====== واجهة الدخول ======
+    document.querySelectorAll(".role-btn").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll(".role-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        selectedRole = b.dataset.role;
+        document.getElementById("nameLabel").textContent = selectedRole === "child" ? "اسم الطفل" : "اسم الأخصائي";
+        document.getElementById("childExtraFields").style.display = selectedRole === "child" ? "block" : "none";
+      };
+    });
+
+    document.getElementById("modeLoginBtn").onclick = () => {
+      isSignup = false;
+      modeLoginBtn.classList.add("active");
+      modeSignupBtn.classList.remove("active");
+      signupFields.style.display = "none";
+      submitAuthBtn.textContent = "دخول";
+    };
+
+    document.getElementById("modeSignupBtn").onclick = () => {
+      isSignup = true;
+      modeSignupBtn.classList.add("active");
+      modeLoginBtn.classList.remove("active");
+      signupFields.style.display = "block";
+      submitAuthBtn.textContent = "إنشاء الحساب";
+    };
+
+    document.getElementById("submitAuthBtn").onclick = async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value.trim();
+      const authMsg = document.getElementById("authMsg");
+      authMsg.textContent = "";
+
+      if (!email || !password) return authMsg.textContent = "أدخل البريد الإلكتروني وكلمة المرور.";
+
+      if (isSignup) {
+        const full_name = document.getElementById("fullNameInput").value.trim();
+        if (!full_name) return authMsg.textContent = "أدخل الاسم الكامل.";
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) return authMsg.textContent = error.message;
+        if (data.user) {
+          const { error: pErr } = await sb.from("profiles").insert({
+            id: data.user.id,
+            role: selectedRole,
+            full_name,
+            age: selectedRole === "child" ? Number(document.getElementById("ageInput").value || 0) : null,
+            diagnosis: selectedRole === "child" ? document.getElementById("diagnosisInput").value.trim() : null,
+            goal: selectedRole === "child" ? document.getElementById("goalInput").value.trim() : null
+          });
+          if (pErr) return authMsg.textContent = pErr.message;
+        }
+        alert("تم إنشاء الحساب! إذا كان تفعيل البريد مفعلاً ففعّله ثم سجل الدخول.");
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return authMsg.textContent = error.message;
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = async () => {
+      await sb.auth.signOut();
+      location.reload();
+    };
+
+    // ====== النطق ======
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-SA";
+      u.rate = 0.8;
+      window.speechSynthesis.speak(u);
+    }
+
+    // ====== واجهة الطفل ======
+    async function initChildView() {
+      document.getElementById("childView").style.display = "block";
+      renderChildLetters();
+      await loadChildData();
+    }
+
+    function renderChildLetters() {
+      const grid = document.getElementById("childLetterGrid");
+      grid.innerHTML = "";
+      LETTERS.forEach(l => {
+        const btn = document.createElement("button");
+        btn.className = `letter-btn ${l === activeLetter ? "active" : ""}`;
+        btn.textContent = l;
+        btn.onclick = () => { activeLetter = l; renderChildLetters(); renderChildVowels(); };
+        grid.appendChild(btn);
+      });
+      renderChildVowels();
+    }
+
+    function renderChildVowels() {
+      document.getElementById("childCurrentLetter").textContent = `الحرف المختار: ${activeLetter}`;
+      const row = document.getElementById("childVowelRow");
+      row.innerHTML = "";
+      ["َ", "ُ", "ِ", "ْ"].forEach(m => {
+        const d = document.createElement("div");
+        d.className = "vowel-card";
+        d.innerHTML = `<div class="big">${activeLetter}${m}</div>`;
+        d.onclick = () => speak(activeLetter + m);
+        row.appendChild(d);
+      });
+    }
+
+    document.getElementById("childSpeakBtn").onclick = () => speak(activeLetter);
+
+    document.getElementById("startRecBtn").onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const path = `${currentUser.id}/${Date.now()}_${activeLetter}.webm`;
+          const { error: upErr } = await sb.storage.from("recordings").upload(path, blob);
+          if (upErr) return alert("خطأ في رفع التسجيل: " + upErr.message);
+          await sb.from("recordings").insert({ child_id: currentUser.id, letter: activeLetter, audio_path: path });
+          stream.getTracks().forEach(t => t.stop());
+          document.getElementById("recStatus").textContent = "تم حفظ التسجيل وإرساله للأخصائي ✅";
+          loadChildData();
+        };
+        mediaRecorder.start();
+        startRecBtn.disabled = true;
+        stopRecBtn.disabled = false;
+        document.getElementById("recStatus").textContent = "جارٍ التسجيل... 🔴";
+      } catch {
+        alert("تعذّر الوصول إلى الميكروفون.");
+      }
+    };
+
+    document.getElementById("stopRecBtn").onclick = () => {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+        startRecBtn.disabled = false;
+        stopRecBtn.disabled = true;
+      }
+    };
+
+    async function loadChildData() {
+      const { data: evals } = await sb.from("evaluations").select("*").eq("child_id", currentUser.id);
+      const list = evals || [];
+      const mastered = list.filter(e => e.status === "mastered").length;
+      const pct = Math.round((mastered / LETTERS.length) * 100);
+      document.getElementById("childProgressFill").style.width = `${pct}%`;
+      document.getElementById("childProgressText").textContent = `نسبة الإتقان: ${pct}% (${mastered}/${LETTERS.length})`;
+      document.getElementById("childEvalsList").innerHTML = list.length
+        ? list.map(e => `<div class="rec-row"><span><strong>${e.letter}</strong> — ${e.note || ""}</span><span class="badge-status st-${e.status}">${STATUS_LABELS[e.status]}</span></div>`).join("")
+        : `<p style="color:var(--muted);">لم يضف الأخصائي تقييماً بعد.</p>`;
+
+      const { data: recs } = await sb.from("recordings").select("*").eq("child_id", currentUser.id).order("created_at", { ascending: false });
+      const recBox = document.getElementById("childRecordingsList");
+      recBox.innerHTML = "";
+      for (const r of (recs || [])) {
+        const { data: signed } = await sb.storage.from("recordings").createSignedUrl(r.audio_path, 120);
+        const div = document.createElement("div");
+        div.className = "rec-row";
+        div.innerHTML = `<span>حرف <strong>${r.letter}</strong> — ${new Date(r.created_at).toLocaleString("ar-DZ")}</span>${signed?.signedUrl ? `<audio controls src="${signed.signedUrl}" style="height:34px;"></audio>` : ""}`;
+        recBox.appendChild(div);
+      }
+    }
+
+    // ====== واجهة الأخصائي ======
+    async function initSpecialistView() {
+      document.getElementById("specialistView").style.display = "block";
+      const sel = document.getElementById("evalLetterSelect");
+      sel.innerHTML = LETTERS.map(l => `<option value="${l}">${l}</option>`).join("");
+      await loadPatients();
+    }
+
+    async function loadPatients() {
+      const { data: patients } = await sb.from("profiles").select("*").eq("role", "child").order("created_at", { ascending: false });
+      const box = document.getElementById("patientsList");
+      box.innerHTML = "";
+      (patients || []).forEach(p => {
+        const div = document.createElement("div");
+        div.className = `patient-card ${selectedPatient?.id === p.id ? "selected" : ""}`;
+        div.innerHTML = `<strong>${p.full_name}</strong> (${p.age || "—"} سنوات)<br/><small style="color:var(--muted);">التشخيص: ${p.diagnosis || "—"}</small>`;
+        div.onclick = () => selectPatient(p);
+        box.appendChild(div);
+      });
+    }
+
+    async function selectPatient(p) {
+      selectedPatient = p;
+      loadPatients();
+      document.getElementById("analysisPanel").style.display = "block";
+      document.getElementById("analysisTitle").textContent = `تحليل الطفل: ${p.full_name}`;
+
+      const { data: evals } = await sb.from("evaluations").select("*").eq("child_id", p.id);
+      const mastered = (evals || []).filter(e => e.status === "mastered").length;
+      const pct = Math.round((mastered / LETTERS.length) * 100);
+      document.getElementById("specProgressFill").style.width = `${pct}%`;
+      document.getElementById("specProgressText").textContent = `نسبة الإتقان: ${pct}% (${mastered}/${LETTERS.length}) — الهدف: ${p.goal || "—"}`;
+
+      const { data: recs } = await sb.from("recordings").select("*").eq("child_id", p.id).order("created_at", { ascending: false });
+      const recBox = document.getElementById("specRecordingsList");
+      recBox.innerHTML = "";
+      for (const r of (recs || [])) {
+        const { data: signed } = await sb.storage.from("recordings").createSignedUrl(r.audio_path, 120);
+        const div = document.createElement("div");
+        div.className = "rec-row";
+        div.innerHTML = `<span>حرف <strong>${r.letter}</strong> — ${new Date(r.created_at).toLocaleString("ar-DZ")}</span>${signed?.signedUrl ? `<audio controls src="${signed.signedUrl}" style="height:34px;"></audio>` : ""}`;
+        recBox.appendChild(div);
+      }
+    }
+
+    document.getElementById("saveEvalBtn").onclick = async () => {
+      if (!selectedPatient) return;
+      const letter = document.getElementById("evalLetterSelect").value;
+      const status = document.getElementById("evalStatusSelect").value;
+      const note = document.getElementById("evalNoteInput").value.trim();
+
+      const { error } = await sb.from("evaluations").upsert({
+        child_id: selectedPatient.id,
+        specialist_id: currentUser.id,
+        letter,
+        status,
+        note,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "child_id,letter" });
+
+      if (error) return alert("خطأ في حفظ التقييم: " + error.message);
+      alert("تم حفظ التقييم بنجاح ✅");
+      selectPatient(selectedPatient);
+    };
+
+    // ====== مراقبة الجلسة ======
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      if (!session) return;
+      currentUser = session.user;
+      const { data: profile } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
+      currentProfile = profile;
+      if (!profile) return;
+
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("appScreen").style.display = "block";
+      document.getElementById("userInfo").textContent = profile.full_name;
+      document.getElementById("rolePill").textContent = profile.role === "specialist" ? "أخصائي" : "طفل / ولي";
+
+      if (profile.role === "specialist") initSpecialistView();
+      else initChildView();
+    });
+  </script>
+</body>
+</html>
