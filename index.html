@@ -311,7 +311,11 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const LETTERS = [
-      const AAC_CARDS = [
+      "أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص",
+      "ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"
+    ];
+
+    const AAC_CARDS = [
       { icon: "💧", text: "أريد ماء" },
       { icon: "🍽️", text: "أنا جائع" },
       { icon: "🚽", text: "أريد الحمام" },
@@ -451,7 +455,6 @@
       document.getElementById("childFields").classList.toggle("hidden", role !== "child");
       document.getElementById("specFields").classList.toggle("hidden", role !== "specialist");
     }
-
     function setAuthMode(mode) {
       authMode = mode;
       const isSignup = mode === "signup";
