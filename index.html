@@ -306,7 +306,7 @@
 
   <script>
     const SUPABASE_URL = "https://yfkegqbhjijfkjgqsmuz.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_FijF8b7L-5louSTTF9WHlQ_JpjwVZjO"; // ضع المفتاح الكامل من Publishable key
+    const SUPABASE_ANON_KEY = "sb_publishable_FijF8b7L-5louSTTF9WHlQ_JpjwVZjO";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -455,6 +455,7 @@
       document.getElementById("childFields").classList.toggle("hidden", role !== "child");
       document.getElementById("specFields").classList.toggle("hidden", role !== "specialist");
     }
+
     function setAuthMode(mode) {
       authMode = mode;
       const isSignup = mode === "signup";
@@ -470,49 +471,53 @@
     }
 
     async function submitAuth() {
-      setAuthMessage("");
-      const email = document.getElementById("emailInput").value.trim();
-      const password = document.getElementById("passwordInput").value;
-      if (!email || !password) {
-        setAuthMessage("أدخل البريد الإلكتروني وكلمة المرور.");
-        return;
-      }
+      try {
+        setAuthMessage("");
+        const email = document.getElementById("emailInput").value.trim();
+        const password = document.getElementById("passwordInput").value;
+        if (!email || !password) {
+          setAuthMessage("أدخل البريد الإلكتروني وكلمة المرور.");
+          return;
+        }
 
-      if (authMode === "login") {
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (authMode === "login") {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) return setAuthMessage(error.message);
+          await afterAuth(data.user);
+          return;
+        }
+
+        const fullName = authRole === "specialist"
+          ? (document.getElementById("specName").value.trim() || "أخصائي")
+          : (document.getElementById("childName").value.trim() || "طفل");
+
+        const { data, error } = await sb.auth.signUp({ email, password });
         if (error) return setAuthMessage(error.message);
-        await afterAuth(data.user);
-        return;
-      }
 
-      const fullName = authRole === "specialist"
-        ? (document.getElementById("specName").value.trim() || "أخصائي")
-        : (document.getElementById("childName").value.trim() || "طفل");
+        const user = data.user;
+        if (!user) {
+          setAuthMessage("تم إرسال الطلب، تحقق من إعدادات الحساب.");
+          return;
+        }
 
-      const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) return setAuthMessage(error.message);
+        if (data.session) {
+          const profileRow = {
+            id: user.id,
+            role: authRole,
+            full_name: fullName,
+            age: authRole === "child" ? Number(document.getElementById("childAge").value || 0) || null : null,
+            diagnosis: authRole === "child" ? document.getElementById("childDiag").value.trim() : null,
+            goal: authRole === "child" ? document.getElementById("childGoal").value.trim() : null
+          };
 
-      const user = data.user;
-      if (!user) {
-        setAuthMessage("تم إرسال الطلب، تحقق من إعدادات الحساب.");
-        return;
-      }
-
-      if (data.session) {
-        const profileRow = {
-          id: user.id,
-          role: authRole,
-          full_name: fullName,
-          age: authRole === "child" ? Number(document.getElementById("childAge").value || 0) || null : null,
-          diagnosis: authRole === "child" ? document.getElementById("childDiag").value.trim() : null,
-          goal: authRole === "child" ? document.getElementById("childGoal").value.trim() : null
-        };
-
-        const { error: pErr } = await sb.from("profiles").upsert(profileRow);
-        if (pErr) return setAuthMessage(pErr.message);
-        await afterAuth(user);
-      } else {
-        setAuthMessage("فعّل تعطيل Confirm email في Supabase ثم أعد المحاولة.");
+          const { error: pErr } = await sb.from("profiles").upsert(profileRow);
+          if (pErr) return setAuthMessage(pErr.message);
+          await afterAuth(user);
+        } else {
+          setAuthMessage("فعّل تعطيل Confirm email في Supabase ثم أعد المحاولة.");
+        }
+      } catch (err) {
+        setAuthMessage("خطأ غير متوقع: " + (err && err.message ? err.message : String(err)));
       }
     }
 
@@ -730,12 +735,16 @@
               <strong>حرف ${escapeHtml(r.letter)}</strong> —
               <small style="color:var(--muted);">${new Date(r.created_at).toLocaleString("ar-DZ")}</small>
             </div>
-            <button type="button" class="btn-danger btn-sm" onclick="deleteRecording('${r.id}', '${escapeHtml(filePath)}')">🗑️ حذف</button>
+            <button type="button" class="btn-danger btn-sm del-rec-btn" data-id="${escapeHtml(r.id)}" data-path="${escapeHtml(filePath)}">🗑️ حذف</button>
           </div>
           ${url ? `<audio controls src="${url}" style="width:100%; margin-top:8px;"></audio>` : ""}
         </div>`;
       }));
       list.innerHTML = items.join("");
+
+      list.querySelectorAll(".del-rec-btn").forEach((btn) => {
+        btn.onclick = () => deleteRecording(btn.dataset.id, btn.dataset.path);
+      });
     }
 
     async function loadSpecialistDashboard() {
