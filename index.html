@@ -88,6 +88,9 @@
     .error-text { color: var(--danger); font-size: 0.9rem; margin-top: 10px; text-align: center; min-height: 20px; }
     .ok-text { color: var(--ok); font-size: 0.9rem; margin-top: 10px; text-align: center; }
 
+    .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn { width: auto; }
+
     .letters-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
@@ -119,6 +122,7 @@
       text-align: center;
       cursor: pointer;
     }
+    .aac-card.speaking { outline: 2.5px solid var(--primary); background: #d4ecec; }
     .aac-card span { display: block; font-size: 1.7rem; margin-bottom: 4px; }
 
     .rec-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
@@ -217,7 +221,16 @@
 
     <!-- واجهة الطفل / ولي الأمر -->
     <section id="childSection" class="hidden">
-      <div class="card">
+      <div class="card" style="padding:12px;">
+        <div class="tabs-bar">
+          <button type="button" class="btn-primary btn-sm tab-btn" id="tabLettersBtn" onclick="setChildTab('letters')">🔤 الحروف</button>
+          <button type="button" class="btn-outline btn-sm tab-btn" id="tabAacBtn" onclick="setChildTab('aac')">🗣️ بطاقات AAC</button>
+          <button type="button" class="btn-outline btn-sm tab-btn" id="tabRecsBtn" onclick="setChildTab('recs')">🎙️ تسجيلاتي</button>
+          <button type="button" class="btn-outline btn-sm tab-btn" id="tabEvalBtn" onclick="setChildTab('eval')">📊 التقييم</button>
+        </div>
+      </div>
+
+      <div class="card" id="childTabLetters">
         <h3 style="margin-top:0;">تدريب الحروف الـ 28</h3>
         <p style="color:var(--muted); margin:0 0 8px;">
           الحرف المختار: <strong id="selectedLetterLabel">أ</strong>
@@ -232,21 +245,24 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card hidden" id="childTabAac">
+        <h3 style="margin-top:0;">بطاقات التواصل (AAC)</h3>
+        <p id="aacStatus" style="color:var(--muted); margin:0 0 10px; font-size:0.9rem;">
+          اضغط على البطاقة للنطق الصوتي.
+        </p>
+        <div id="aacGrid" class="aac-grid"></div>
+      </div>
+
+      <div class="card hidden" id="childTabRecs">
+        <h3 style="margin-top:0;">تسجيلاتي الصوتية المحفوظة</h3>
+        <div id="childRecordingsList"></div>
+      </div>
+
+      <div class="card hidden" id="childTabEval">
         <h3 style="margin-top:0;">تقييم الأخصائي لحسابي</h3>
         <div id="progressText" style="color:var(--muted);">نسبة الإتقان: 0% (0/28)</div>
         <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
         <div id="childEvaluationsBox" style="color:var(--muted);">لم يضف الأخصائي تقييماً بعد.</div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;">بطاقات التواصل (AAC)</h3>
-        <div id="aacGrid" class="aac-grid"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;">تسجيلاتي الصوتية المحفوظة</h3>
-        <div id="childRecordingsList"></div>
       </div>
     </section>
 
@@ -295,11 +311,7 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const LETTERS = [
-      "أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص",
-      "ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"
-    ];
-
-    const AAC_CARDS = [
+      const AAC_CARDS = [
       { icon: "💧", text: "أريد ماء" },
       { icon: "🍽️", text: "أنا جائع" },
       { icon: "🚽", text: "أريد الحمام" },
@@ -343,20 +355,83 @@
 
       const aacGrid = document.getElementById("aacGrid");
       aacGrid.innerHTML = "";
-      AAC_CARDS.forEach((card) => {
+      AAC_CARDS.forEach((card, i) => {
         const div = document.createElement("div");
         div.className = "aac-card";
+        div.id = "aacCard_" + i;
         div.innerHTML = `<span>${card.icon}</span><strong>${card.text}</strong>`;
-        div.onclick = () => speakText(card.text);
+        div.onclick = () => speakText(card.text, "aacCard_" + i);
         aacGrid.appendChild(div);
+      });
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.getVoices();
+      }
+    }
+
+    function setChildTab(tab) {
+      const map = {
+        letters: "childTabLetters",
+        aac: "childTabAac",
+        recs: "childTabRecs",
+        eval: "childTabEval"
+      };
+      Object.entries(map).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", key !== tab);
+      });
+
+      const btns = {
+        letters: "tabLettersBtn",
+        aac: "tabAacBtn",
+        recs: "tabRecsBtn",
+        eval: "tabEvalBtn"
+      };
+      Object.entries(btns).forEach(([key, id]) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.className = (key === tab ? "btn-primary" : "btn-outline") + " btn-sm tab-btn";
       });
     }
 
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) return;
+    function speakText(text, cardId) {
+      const statusEl = document.getElementById("aacStatus");
+      const cardEl = cardId ? document.getElementById(cardId) : null;
+
+      if (!("speechSynthesis" in window)) {
+        if (statusEl) statusEl.textContent = "المتصفح لا يدعم النطق الصوتي: " + text;
+        return;
+      }
+
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "ar-SA";
+      const voices = window.speechSynthesis.getVoices() || [];
+      const arVoice =
+        voices.find((v) => /ar-DZ/i.test(v.lang)) ||
+        voices.find((v) => /ar-SA/i.test(v.lang)) ||
+        voices.find((v) => /^ar/i.test(v.lang));
+
+      if (arVoice) {
+        utter.voice = arVoice;
+        utter.lang = arVoice.lang;
+      } else {
+        utter.lang = "ar-SA";
+      }
+      utter.rate = 0.92;
+
+      utter.onstart = () => {
+        if (cardEl) cardEl.classList.add("speaking");
+        if (statusEl) statusEl.textContent = "جاري النطق: " + text;
+      };
+      utter.onend = () => {
+        if (cardEl) cardEl.classList.remove("speaking");
+        if (statusEl) statusEl.textContent = "تم النطق: " + text;
+      };
+      utter.onerror = () => {
+        if (cardEl) cardEl.classList.remove("speaking");
+        if (statusEl) statusEl.textContent = "لا يوجد صوت عربي مثبت في هذا الجهاز (" + text + ")";
+      };
+
       window.speechSynthesis.speak(utter);
     }
 
@@ -466,6 +541,7 @@
       } else {
         document.getElementById("specialistSection").classList.add("hidden");
         document.getElementById("childSection").classList.remove("hidden");
+        setChildTab("letters");
         await loadChildDashboard(user.id);
       }
     }
@@ -527,7 +603,6 @@
       const status = document.getElementById("recStatus");
       status.textContent = "جاري الرفع...";
 
-      // مفتاح آمن 100% بدون أحرف عربية أو رموز خاصة
       const letterCode = "l-" + String(selectedLetterIndex + 1).padStart(2, "0");
       const ext = recordedMime.includes("mp4") ? "mp4" : "webm";
       const storagePath = `${currentUser.id}/${Date.now()}-${letterCode}.${ext}`;
@@ -545,7 +620,8 @@
       const { error: dbErr } = await sb.from("recordings").insert({
         child_id: currentUser.id,
         letter: LETTERS[selectedLetterIndex],
-        storage_path: storagePath
+        storage_path: storagePath,
+        audio_path: storagePath
       });
 
       if (dbErr) {
@@ -560,7 +636,28 @@
       await loadChildRecordings(currentUser.id);
     }
 
+    async function deleteRecording(id, path) {
+      if (!confirm("هل تريد حذف هذا التسجيل الصوتي نهائياً؟")) return;
+
+      if (path) {
+        const { error: stErr } = await sb.storage.from("recordings").remove([path]);
+        if (stErr) {
+          alert("تعذر حذف الملف من التخزين: " + stErr.message);
+          return;
+        }
+      }
+
+      const { error: dbErr } = await sb.from("recordings").delete().eq("id", id);
+      if (dbErr) {
+        alert("تعذر حذف السجل: " + dbErr.message);
+        return;
+      }
+
+      await loadChildRecordings(currentUser.id);
+    }
+
     async function getSignedAudioUrl(path) {
+      if (!path) return "";
       const { data, error } = await sb.storage.from("recordings").createSignedUrl(path, 3600);
       return error ? "" : data.signedUrl;
     }
@@ -601,7 +698,7 @@
         const label = e.status === "mastered" ? "متقن" : e.status === "improving" ? "تحسّن" : "يحتاج إعادة";
         const cls = e.status === "mastered" ? "b-ok" : e.status === "improving" ? "b-warn" : "b-bad";
         return `<div class="rec-item">
-          <strong>حرف ${e.letter}</strong> <span class="badge ${cls}">${label}</span>
+          <strong>حرف ${escapeHtml(e.letter)}</strong> <span class="badge ${cls}">${label}</span>
           <div style="color:var(--muted); margin-top:4px;">${escapeHtml(e.note || "")}</div>
         </div>`;
       }).join("");
@@ -622,9 +719,16 @@
       }
 
       const items = await Promise.all(recs.map(async (r) => {
-        const url = await getSignedAudioUrl(r.storage_path);
+        const filePath = r.storage_path || r.audio_path || "";
+        const url = await getSignedAudioUrl(filePath);
         return `<div class="rec-item">
-          <strong>حرف ${escapeHtml(r.letter)}</strong> — <small style="color:var(--muted);">${new Date(r.created_at).toLocaleString("ar-DZ")}</small>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <strong>حرف ${escapeHtml(r.letter)}</strong> —
+              <small style="color:var(--muted);">${new Date(r.created_at).toLocaleString("ar-DZ")}</small>
+            </div>
+            <button type="button" class="btn-danger btn-sm" onclick="deleteRecording('${r.id}', '${escapeHtml(filePath)}')">🗑️ حذف</button>
+          </div>
           ${url ? `<audio controls src="${url}" style="width:100%; margin-top:8px;"></audio>` : ""}
         </div>`;
       }));
@@ -688,7 +792,8 @@
       }
 
       const html = await Promise.all(recs.map(async (r) => {
-        const url = await getSignedAudioUrl(r.storage_path);
+        const filePath = r.storage_path || r.audio_path || "";
+        const url = await getSignedAudioUrl(filePath);
         return `<div class="rec-item">
           <strong>حرف ${escapeHtml(r.letter)}</strong> — <small style="color:var(--muted);">${new Date(r.created_at).toLocaleString("ar-DZ")}</small>
           ${url ? `<audio controls src="${url}" style="width:100%; margin-top:8px;"></audio>` : ""}
