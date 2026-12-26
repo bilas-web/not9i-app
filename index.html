@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#2F6F73" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="نطق" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="نطق" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -27,6 +27,7 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+
     header {
       background: var(--primary);
       color: #fff;
@@ -150,45 +151,81 @@
     .b-warn { background: #FFF4DF; color: var(--warn); }
     .b-bad { background: #FDE8E8; color: var(--danger); }
     .hidden { display: none !important; }
+
+    /* شاشة الترحيب */
     #splash-screen {
-  position: fixed;
-  inset: 0;
-  background: #ffffff; /* أو لون خلفية تطبيقك */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  z-index: 9999;
-  transition: opacity 0.4s ease;
-}
-
-.splash-logo {
-  width: 110px;
-  height: 110px;
-  border-radius: 24px;
-  object-fit: cover;
-}
-
-.splash-title {
-  margin: 0;
-  font-size: 28px;
-  color: #1f2937;
-  font-family: inherit;
-}
-
-#splash-screen.hide {
-  opacity: 0;
-  pointer-events: none;
-}
-
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #2F6F73 0%, #193B3E 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 9999;
+      transition: opacity 0.35s ease;
+    }
+    .splash-letters-bg {
+      position: absolute;
+      inset: -25%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 16px;
+      transform: rotate(-14deg);
+      opacity: 0.14;
+      pointer-events: none;
+      user-select: none;
+    }
+    .splash-letters-bg span {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      color: #ffffff;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .splash-logo,
+    .splash-title {
+      position: relative;
+      z-index: 2;
+    }
+    .splash-logo {
+      width: 118px;
+      height: 118px;
+      border-radius: 26px;
+      object-fit: cover;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+      animation: notqiSpinStop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes notqiSpinStop {
+      0% {
+        transform: rotate(-240deg) scale(0.72);
+        opacity: 0.25;
+      }
+      100% {
+        transform: rotate(0deg) scale(1);
+        opacity: 1;
+      }
+    }
+    .splash-title {
+      margin: 0;
+      font-size: 30px;
+      color: #ffffff;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    #splash-screen.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
-  <div id="splash-screen">
-  <img src="./icon-192.png" alt="شعار نطق" class="splash-logo" />
-  <h1 class="splash-title">نطق</h1>
-</div>
+  <div id="splash-screen" aria-hidden="true">
+    <div class="splash-letters-bg" id="splashLettersBg"></div>
+    <img src="./icon-192.png" alt="شعار نطق" class="splash-logo" />
+    <h1 class="splash-title">نطق</h1>
+  </div>
 
   <header>
     <div class="brand">
@@ -203,7 +240,7 @@
 
   <main class="container">
     <!-- شاشة الدخول / التسجيل -->
-    <section id="authSection" class="card auth-box"> style="display: none;">
+    <section id="authSection" class="card auth-box hidden">
       <h2 style="margin:0 0 6px; text-align:center;">نطق — الأرطوفونيا</h2>
       <p style="margin:0 0 14px; text-align:center; color:var(--muted); font-size:0.92rem;">
         اختر جهتك للدخول أو إنشاء حساب جديد
@@ -281,7 +318,7 @@
         <div class="rec-controls">
           <button type="button" class="btn-primary btn-sm" style="width:auto;" id="recBtn" onclick="toggleRecording()">🎙️ سجّل صوتك</button>
           <button type="button" class="btn-outline btn-sm" id="playPreviewBtn" onclick="playPreview()" disabled>▶️ استماع للمعاينة</button>
-          <button type="button" class="btn-outline btn-sm" id="uploadBtn" onclick="uploadRecording()" disabled> ✅حفظ التسجيل</button>
+          <button type="button" class="btn-outline btn-sm" id="uploadBtn" onclick="uploadRecording()" disabled>✅ حفظ التسجيل</button>
           <span id="recStatus" style="color:var(--muted); font-size:0.9rem;">جاهز للتسجيل</span>
         </div>
       </div>
@@ -348,6 +385,7 @@
   <script>
     const SUPABASE_URL = "https://yfkegqbhjijfkjgqsmuz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_FijF8b7L-5louSTTF9WHlQ_JpjwVZjO";
+    const AUDIO_BUCKET = "recordings";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -364,8 +402,7 @@
       { icon: "🆘", text: "ساعدني" },
       { icon: "❤️", text: "اريد الذهاب" }
     ];
-
-    let authRole = "child";
+let authRole = "child";
     let authMode = "signup";
     let currentUser = null;
     let currentProfile = null;
@@ -376,6 +413,18 @@
     let recordedMime = "audio/webm";
     let previewUrl = null;
     let selectedChildId = null;
+
+    function buildSplashLetters() {
+      const bg = document.getElementById("splashLettersBg");
+      if (!bg || bg.childElementCount) return;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 64; i++) {
+        const sp = document.createElement("span");
+        sp.textContent = LETTERS[i % LETTERS.length];
+        frag.appendChild(sp);
+      }
+      bg.appendChild(frag);
+    }
 
     function initStaticUI() {
       const grid = document.getElementById("lettersGrid");
@@ -532,112 +581,142 @@
           ? (document.getElementById("specName").value.trim() || "أخصائي")
           : (document.getElementById("childName").value.trim() || "طفل");
 
-        const { data, error } = await sb.auth.signUp({ email, password });
+        const profileMeta = {
+          role: authRole,
+          full_name: fullName,
+          age: authRole === "child" ? Number(document.getElementById("childAge").value || 0) || null : null,
+          diagnosis: authRole === "child" ? document.getElementById("childDiag").value.trim() : null,
+          goal: authRole === "child" ? document.getElementById("childGoal").value.trim() : null
+        };
+
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: profileMeta }
+        });
         if (error) return setAuthMessage(error.message);
 
-        const user = data.user;
-        if (!user) {
-          setAuthMessage("تم إرسال الطلب، تحقق من إعدادات الحساب.");
+        if (data?.user) {
+          await sb.from("profiles").upsert({
+            id: data.user.id,
+            ...profileMeta
+          });
+        }
+
+        if (!data?.session) {
+          setAuthMessage("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجل الدخول.");
           return;
         }
 
-        if (data.session) {
-          const profileRow = {
-            id: user.id,
-            role: authRole,
-            full_name: fullName,
-            age: authRole === "child" ? Number(document.getElementById("childAge").value || 0) || null : null,
-            diagnosis: authRole === "child" ? document.getElementById("childDiag").value.trim() : null,
-            goal: authRole === "child" ? document.getElementById("childGoal").value.trim() : null
-          };
-
-          const { error: pErr } = await sb.from("profiles").upsert(profileRow);
-          if (pErr) return setAuthMessage(pErr.message);
-          await afterAuth(user);
-        } else {
-          setAuthMessage("فعّل تعطيل Confirm email في Supabase ثم أعد المحاولة.");
-        }
+        await afterAuth(data.user);
       } catch (err) {
-        setAuthMessage("خطأ غير متوقع: " + (err && err.message ? err.message : String(err)));
+        setAuthMessage(err?.message || "حدث خطأ أثناء المصادقة.");
       }
     }
 
     async function afterAuth(user) {
+      if (!user) return;
       currentUser = user;
-      const { data: profile, error } = await sb
+      localStorage.setItem("notqi_logged_in", "true");
+
+      let { data: profile } = await sb
         .from("profiles")
         .select("*")
         .eq("id", user.id)
-        .single();
+        .maybeSingle();
 
-      if (error || !profile) {
-        setAuthMessage("تعذر جلب الملف الشخصي: " + (error ? error.message : ""));
-        return;
+      if (!profile) {
+        const meta = user.user_metadata || {};
+        const fallback = {
+          id: user.id,
+          role: meta.role || "child",
+          full_name: meta.full_name || "مستخدم",
+          age: meta.age || null,
+          diagnosis: meta.diagnosis || null,
+          goal: meta.goal || null
+        };
+        await sb.from("profiles").upsert(fallback);
+        profile = fallback;
       }
 
       currentProfile = profile;
+
       document.getElementById("authSection").classList.add("hidden");
       document.getElementById("logoutBtn").classList.remove("hidden");
+
       const badge = document.getElementById("roleBadge");
       badge.classList.remove("hidden");
-      badge.textContent = profile.role === "specialist" ? "أخصائي" : "طفل / ولي";
-      document.getElementById("hdrSub").textContent = profile.full_name || "";
 
       if (profile.role === "specialist") {
+        badge.textContent = "🩺 أخصائي: " + (profile.full_name || "");
         document.getElementById("childSection").classList.add("hidden");
         document.getElementById("specialistSection").classList.remove("hidden");
         await loadSpecialistDashboard();
       } else {
+        badge.textContent = "👶 " + (profile.full_name || "طفل");
         document.getElementById("specialistSection").classList.add("hidden");
         document.getElementById("childSection").classList.remove("hidden");
         setChildTab("letters");
-        await loadChildDashboard(user.id);
+        await loadChildEvaluations(user.id);
+        await loadChildRecordings(user.id);
       }
     }
 
     async function signOutApp() {
-      await sb.auth.signOut();
+      try {
+        await sb.auth.signOut();
+      } catch (e) {
+        console.warn("signOut error:", e);
+      }
+
+      localStorage.removeItem("notqi_logged_in");
       currentUser = null;
       currentProfile = null;
-      location.reload();
+      selectedChildId = null;
+
+      document.getElementById("childSection").classList.add("hidden");
+      document.getElementById("specialistSection").classList.add("hidden");
+      document.getElementById("specialistDetailCard").classList.add("hidden");
+      document.getElementById("roleBadge").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("authSection").classList.remove("hidden");
     }
 
     async function toggleRecording() {
-      const btn = document.getElementById("recBtn");
-      const status = document.getElementById("recStatus");
+      const recBtn = document.getElementById("recBtn");
+      const statusEl = document.getElementById("recStatus");
 
-      if (!mediaRecorder || mediaRecorder.state === "inactive") {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          const mimeCandidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
-          recordedMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "audio/webm";
-
-          mediaRecorder = new MediaRecorder(stream, { mimeType: recordedMime });
-          audioChunks = [];
-          mediaRecorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) audioChunks.push(e.data);
-          };
-          mediaRecorder.onstop = () => {
-            stream.getTracks().forEach((t) => t.stop());
-            recordedBlob = new Blob(audioChunks, { type: recordedMime });
-            if (previewUrl) URL.revokeObjectURL(previewUrl);
-            previewUrl = URL.createObjectURL(recordedBlob);
-            document.getElementById("playPreviewBtn").disabled = false;
-            document.getElementById("uploadBtn").disabled = false;
-            status.textContent = "تم التسجيل — جاهز للحفظ";
-          };
-
-          mediaRecorder.start();
-          btn.textContent = "⏹️ إيقاف التسجيل";
-          btn.className = "btn-danger btn-sm";
-          status.textContent = "جاري التسجيل...";
-        } catch (err) {
-          alert("تعذر الوصول للميكروفون: " + err.message);
-        }
-      } else {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
         mediaRecorder.stop();
-        btn.textContent = "🎙️ سجّل صوتك";
-        btn.className = "btn-primary btn-sm";
+        recBtn.textContent = "🎙️ سجّل صوتك";
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        recordedMime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
+        mediaRecorder = new MediaRecorder(stream, { mimeType: recordedMime });
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          recordedBlob = new Blob(audioChunks, { type: recordedMime });
+          if (previewUrl) URL.revokeObjectURL(previewUrl);
+          previewUrl = URL.createObjectURL(recordedBlob);
+          document.getElementById("playPreviewBtn").disabled = false;
+          document.getElementById("uploadBtn").disabled = false;
+          statusEl.textContent = "تم التسجيل، يمكنك الاستماع أو الحفظ.";
+        };
+
+        mediaRecorder.start();
+        recBtn.textContent = "⏹️ إيقاف التسجيل";
+        statusEl.textContent = "جاري التسجيل...";
+      } catch (err) {
+        statusEl.textContent = "تعذر الوصول إلى الميكروفون.";
       }
     }
 
@@ -649,70 +728,48 @@
 
     async function uploadRecording() {
       if (!recordedBlob || !currentUser) return;
-      const status = document.getElementById("recStatus");
-      status.textContent = "جاري الرفع...";
+      const statusEl = document.getElementById("recStatus");
+      const letter = LETTERS[selectedLetterIndex];
+      const ext = recordedMime.includes("mp4") ? "m4a" : "webm";
+      const filePath = `${currentUser.id}/${Date.now()}_${selectedLetterIndex}.${ext}`;
 
-      const letterCode = "l-" + String(selectedLetterIndex + 1).padStart(2, "0");
-      const ext = recordedMime.includes("mp4") ? "mp4" : "webm";
-      const storagePath = `${currentUser.id}/${Date.now()}-${letterCode}.${ext}`;
-
-      const { error: upErr } = await sb.storage
-        .from("recordings")
-        .upload(storagePath, recordedBlob, { contentType: recordedMime, upsert: false });
-
+      statusEl.textContent = "جاري رفع التسجيل...";
+      const { error: upErr } = await sb.storage.from(AUDIO_BUCKET).upload(filePath, recordedBlob, {
+        contentType: recordedMime
+      });
       if (upErr) {
-        status.textContent = "فشل الرفع";
-        alert("خطأ في رفع التسجيل: " + upErr.message);
+        statusEl.textContent = "فشل الرفع: " + upErr.message;
         return;
       }
 
       const { error: dbErr } = await sb.from("recordings").insert({
         child_id: currentUser.id,
-        letter: LETTERS[selectedLetterIndex],
-        storage_path: storagePath,
-        audio_path: storagePath
+        letter,
+        storage_path: filePath
       });
-
       if (dbErr) {
-        status.textContent = "فشل حفظ البيانات";
-        alert("خطأ في حفظ سجل الصوت: " + dbErr.message);
+        statusEl.textContent = "تعذر حفظ البيانات: " + dbErr.message;
         return;
       }
 
       recordedBlob = null;
       document.getElementById("uploadBtn").disabled = true;
-      status.textContent = "تم الحفظ في السحابة ✅";
+      statusEl.textContent = "تم حفظ التسجيل بنجاح ✅";
       await loadChildRecordings(currentUser.id);
     }
 
-    async function deleteRecording(id, path) {
-      if (!confirm("هل تريد حذف هذا التسجيل الصوتي نهائياً؟")) return;
-
-      if (path) {
-        const { error: stErr } = await sb.storage.from("recordings").remove([path]);
-        if (stErr) {
-          alert("تعذر حذف الملف من التخزين: " + stErr.message);
-          return;
-        }
+    async function deleteRecording(id, filePath) {
+      if (filePath) {
+        await sb.storage.from(AUDIO_BUCKET).remove([filePath]);
       }
-
-      const { error: dbErr } = await sb.from("recordings").delete().eq("id", id);
-      if (dbErr) {
-        alert("تعذر حذف السجل: " + dbErr.message);
-        return;
-      }
-
-      await loadChildRecordings(currentUser.id);
+      await sb.from("recordings").delete().eq("id", id);
+      if (currentUser) await loadChildRecordings(currentUser.id);
     }
 
-    async function getSignedAudioUrl(path) {
-      if (!path) return "";
-      const { data, error } = await sb.storage.from("recordings").createSignedUrl(path, 3600);
-      return error ? "" : data.signedUrl;
-    }
-
-    async function loadChildDashboard(childId) {
-      await Promise.all([loadChildEvaluations(childId), loadChildRecordings(childId)]);
+    async function getSignedAudioUrl(filePath) {
+      if (!filePath) return "";
+      const { data } = await sb.storage.from(AUDIO_BUCKET).createSignedUrl(filePath, 300);
+      return data?.signedUrl || "";
     }
 
     async function loadChildEvaluations(childId) {
@@ -886,49 +943,33 @@
       }[m]));
     }
 
+    buildSplashLetters();
     initStaticUI();
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    sb.auth.getSession().then(({ data }) => {
-      if (data && data.session && data.session.user) {
-        afterAuth(data.session.user);
-      }
+    window.addEventListener("DOMContentLoaded", () => {
+      const splash = document.getElementById("splash-screen");
+      setTimeout(async () => {
+        if (splash) splash.classList.add("hide");
+
+        const { data } = await sb.auth.getSession();
+        const session = data?.session;
+
+        if (session?.user) {
+          await afterAuth(session.user);
+        } else {
+          localStorage.removeItem("notqi_logged_in");
+          document.getElementById("authSection").classList.remove("hidden");
+        }
+
+        setTimeout(() => {
+          if (splash) splash.style.display = "none";
+        }, 350);
+      }, 2000);
     });
-    
-  window.addEventListener('DOMContentLoaded', () => {
-    const splash = document.getElementById('splash-screen');
-    const authSection = document.getElementById('authSection');
-    const appSection = document.getElementById('appSection'); // إذا كان عندك بهذا الاسم
-
-    // بدّل 'notqi_logged_in' بالمفتاح اللي تستعملو في auth / Supabase / Firebase عندك
-    const isLoggedIn = localStorage.getItem('notqi_logged_in') === 'true';
-
-    setTimeout(() => {
-      if (splash) splash.classList.add('hide');
-
-      if (isLoggedIn) {
-        if (authSection) authSection.classList.add('hidden');
-        if (authSection) authSection.style.display = 'none';
-        if (appSection) {
-          appSection.classList.remove('hidden');
-          appSection.style.display = 'block';
-        }
-      } else {
-        if (appSection) appSection.classList.add('hidden');
-        if (appSection) appSection.style.display = 'none';
-        if (authSection) {
-          authSection.classList.remove('hidden');
-          authSection.style.display = 'block';
-        }
-      }
-
-      setTimeout(() => {
-        if (splash) splash.style.display = 'none';
-      }, 400);
-    }, 4000);
-  }); 
   </script>
 </body>
 </html>
