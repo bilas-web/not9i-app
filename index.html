@@ -150,9 +150,46 @@
     .b-warn { background: #FFF4DF; color: var(--warn); }
     .b-bad { background: #FDE8E8; color: var(--danger); }
     .hidden { display: none !important; }
+    #splash-screen {
+  position: fixed;
+  inset: 0;
+  background: #ffffff; /* أو لون خلفية تطبيقك */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  z-index: 9999;
+  transition: opacity 0.4s ease;
+}
+
+.splash-logo {
+  width: 110px;
+  height: 110px;
+  border-radius: 24px;
+  object-fit: cover;
+}
+
+.splash-title {
+  margin: 0;
+  font-size: 28px;
+  color: #1f2937;
+  font-family: inherit;
+}
+
+#splash-screen.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
   </style>
 </head>
 <body>
+  <div id="splash-screen">
+  <img src="./icon-192.png" alt="شعار نطق" class="splash-logo" />
+  <h1 class="splash-title">نطق</h1>
+</div>
+
   <header>
     <div class="brand">
       <strong>نطق — الأرطوفونيا</strong>
@@ -166,7 +203,7 @@
 
   <main class="container">
     <!-- شاشة الدخول / التسجيل -->
-    <section id="authSection" class="card auth-box">
+    <section id="authSection" class="card auth-box"> style="display: none;">
       <h2 style="margin:0 0 6px; text-align:center;">نطق — الأرطوفونيا</h2>
       <p style="margin:0 0 14px; text-align:center; color:var(--muted); font-size:0.92rem;">
         اختر جهتك للدخول أو إنشاء حساب جديد
@@ -244,7 +281,7 @@
         <div class="rec-controls">
           <button type="button" class="btn-primary btn-sm" style="width:auto;" id="recBtn" onclick="toggleRecording()">🎙️ سجّل صوتك</button>
           <button type="button" class="btn-outline btn-sm" id="playPreviewBtn" onclick="playPreview()" disabled>▶️ استماع للمعاينة</button>
-          <button type="button" class="btn-outline btn-sm" id="uploadBtn" onclick="uploadRecording()" disabled>☁️ حفظ في السحابة</button>
+          <button type="button" class="btn-outline btn-sm" id="uploadBtn" onclick="uploadRecording()" disabled> ✅حفظ التسجيل</button>
           <span id="recStatus" style="color:var(--muted); font-size:0.9rem;">جاهز للتسجيل</span>
         </div>
       </div>
@@ -325,7 +362,7 @@
       { icon: "🚽", text: "أريد الحمام" },
       { icon: "🛑", text: "توقف" },
       { icon: "🆘", text: "ساعدني" },
-      { icon: "❤️", text: "أحبك" }
+      { icon: "❤️", text: "اريد الذهاب" }
     ];
 
     let authRole = "child";
@@ -859,6 +896,39 @@
         afterAuth(data.session.user);
       }
     });
+    
+  window.addEventListener('DOMContentLoaded', () => {
+    const splash = document.getElementById('splash-screen');
+    const authSection = document.getElementById('authSection');
+    const appSection = document.getElementById('appSection'); // إذا كان عندك بهذا الاسم
+
+    // بدّل 'notqi_logged_in' بالمفتاح اللي تستعملو في auth / Supabase / Firebase عندك
+    const isLoggedIn = localStorage.getItem('notqi_logged_in') === 'true';
+
+    setTimeout(() => {
+      if (splash) splash.classList.add('hide');
+
+      if (isLoggedIn) {
+        if (authSection) authSection.classList.add('hidden');
+        if (authSection) authSection.style.display = 'none';
+        if (appSection) {
+          appSection.classList.remove('hidden');
+          appSection.style.display = 'block';
+        }
+      } else {
+        if (appSection) appSection.classList.add('hidden');
+        if (appSection) appSection.style.display = 'none';
+        if (authSection) {
+          authSection.classList.remove('hidden');
+          authSection.style.display = 'block';
+        }
+      }
+
+      setTimeout(() => {
+        if (splash) splash.style.display = 'none';
+      }, 400);
+    }, 4000);
+  }); 
   </script>
 </body>
 </html>
