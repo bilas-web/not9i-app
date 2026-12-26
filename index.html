@@ -499,7 +499,7 @@ let authRole = "child";
       bg.appendChild(frag);
     }
 
-    function initStaticUI() {
+        function initStaticUI() {
       const grid = document.getElementById("lettersGrid");
       const evalSelect = document.getElementById("evalLetterSelect");
       grid.innerHTML = "";
@@ -531,14 +531,29 @@ let authRole = "child";
         aacGrid.appendChild(div);
       });
 
+      const numGrid = document.getElementById("numbersGrid");
+      if (numGrid) {
+        numGrid.innerHTML = "";
+        NUMBER_CARDS.forEach((card, i) => {
+          const div = document.createElement("div");
+          div.className = "aac-card";
+          div.id = "numCard_" + i;
+          div.innerHTML = `<span>${card.icon}</span><strong>${card.text}</strong>`;
+          div.onclick = () => speakText(card.text, "numCard_" + i);
+          numGrid.appendChild(div);
+        });
+      }
+
       if ("speechSynthesis" in window) {
         window.speechSynthesis.getVoices();
       }
     }
 
+
     function setChildTab(tab) {
       const map = {
         letters: "childTabLetters",
+        numbers: "childTabNumbers",
         aac: "childTabAac",
         recs: "childTabRecs",
         eval: "childTabEval"
@@ -550,6 +565,7 @@ let authRole = "child";
 
       const btns = {
         letters: "tabLettersBtn",
+        numbers: "tabLettersBtn",
         aac: "tabAacBtn",
         recs: "tabRecsBtn",
         eval: "tabEvalBtn"
