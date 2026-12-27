@@ -218,6 +218,64 @@
       opacity: 0;
       pointer-events: none;
     }
+    .triage-wrap { max-width: 780px; margin: 22px auto; }
+.triage-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.triage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+.triage-card {
+  position: relative;
+  text-align: right;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7FBFA 100%);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 15px;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.triage-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: 0 10px 24px rgba(47, 111, 115, 0.1);
+}
+.triage-card.selected {
+  border-color: var(--primary);
+  background: linear-gradient(180deg, #E6F2F2 0%, #D9ECEC 100%);
+  box-shadow: 0 0 0 2px rgba(47, 111, 115, 0.2);
+}
+.triage-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.triage-emoji { font-size: 1.65rem; }
+.triage-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--primary);
+  border: 1px solid var(--border);
+}
+.triage-card strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+.triage-card small { display: block; color: var(--muted); line-height: 1.45; }
+
+.seg-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.seg-btn {
+  background: #fff;
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+}
+.seg-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.triage-footer { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+
   </style>
 </head>
 <body>
@@ -237,6 +295,39 @@
       <button class="pill hidden" id="logoutBtn" onclick="signOutApp()">خروج</button>
     </div>
   </header>
+
+        <section id="triageSection" class="card triage-wrap hidden">
+      <div class="triage-header">
+        <div>
+          <h2 style="margin:0 0 4px;">تحديد المسار العلاجي</h2>
+          <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+            اختر المشكل الأبرز ليتم تكييف التمارين والبطاقات تلقائياً.
+          </p>
+        </div>
+        <span class="badge b-ok" id="triageStepBadge">خطوة سريعة</span>
+      </div>
+
+      <div id="triageGrid" class="triage-grid"></div>
+
+      <label>الفئة العمرية</label>
+      <div class="seg-row" id="ageGroupRow">
+        <button type="button" class="seg-btn active" data-age="طفل" onclick="setTriageAge('طفل')">👶 طفل</button>
+        <button type="button" class="seg-btn" data-age="مراهق" onclick="setTriageAge('مراهق')">🧑 مراهق</button>
+        <button type="button" class="seg-btn" data-age="بالغ" onclick="setTriageAge('بالغ')">🧔 بالغ</button>
+      </div>
+
+      <label>ملاحظة المريض / الولي (اختياري)</label>
+      <div class="field">
+        <input id="triageNoteInput" type="text" placeholder="مثال: يتلعثم في بداية الجملة أو صعوبة في حرف الراء..." />
+      </div>
+
+      <div class="triage-footer">
+        <button type="button" class="btn-outline btn-sm" onclick="skipTriage()">تخطي الآن</button>
+        <button type="button" class="btn-primary btn-sm" style="width:auto; padding:11px 22px;" onclick="confirmTriage()">
+          متابعة إلى التطبيق ←
+        </button>
+      </div>
+    </section>
 
   <main class="container">
     <!-- شاشة الدخول / التسجيل -->
@@ -1024,6 +1115,140 @@ let authRole = "child";
         msgEl.textContent = "تم حفظ التقييم بنجاح ✅";
         document.getElementById("evalNoteInput").value = "";
       }
+    }
+
+        const TRIAGE_PROBLEMS = [
+      {
+        id: "stuttering",
+        title: "تأتأة / اضطراب الطلاقة",
+        tag: "إيقاع وتنفس",
+        emoji: "🌊",
+        desc: "تكرار المقاطع، إطالة الأصوات، أو توقف مفاجئ أثناء الكلام.",
+        goal: "تحسين الطلاقة والتحكم في التنفس",
+        defaultTab: "letters"
+      },
+      {
+        id: "articulation",
+        title: "لدغة / مخارج الحروف",
+        tag: "نطق دقيق",
+        emoji: "🔤",
+        desc: "إبدال أو تشويه بعض الحروف مثل الراء، السين، أو الضاد.",
+        goal: "إتقان مخارج الحروف الـ 28",
+        defaultTab: "letters"
+      },
+      {
+        id: "delay",
+        title: "تأخر النطق واللغة",
+        tag: "بناء المفردات",
+        emoji: "🌱",
+        desc: "قلة الكلمات أو صعوبة تركيب جمل مناسبة للعمر.",
+        goal: "توسيع الحصيلة اللغوية والتسمية",
+        defaultTab: "numbers"
+      },
+      {
+        id: "aac_need",
+        title: "صعوبة تواصل شديدة",
+        tag: "AAC فوري",
+        emoji: "🗣️",
+        desc: "الاعتماد على البطاقات الصوتية للتعبير عن الاحتياجات اليومية.",
+        goal: "التواصل الوظيفي السريع بالبطاقات",
+        defaultTab: "aac"
+      },
+      {
+        id: "aphasia",
+        title: "حبسة / بعد إصابة عصبية",
+        tag: "تأهيل لغوي",
+        emoji: "🧠",
+        desc: "صعوبة في استرجاع الكلمات أو الفهم بعد جلطة أو حادث.",
+        goal: "استعادة الفهم والتسمية التدريجية",
+        defaultTab: "aac"
+      },
+      {
+        id: "voice",
+        title: "اضطراب الصوت والبحة",
+        tag: "صحة الحنجرة",
+        emoji: "🎙️",
+        desc: "بحة مستمرة، إجهاد صوتي، أو تغيّر في طبقة الصوت.",
+        goal: "إراحة الصوت وتسجيل عينات للمتابعة",
+        defaultTab: "recs"
+      }
+    ];
+
+    let selectedTriageId = "stuttering";
+    let selectedTriageAge = "طفل";
+
+    function renderTriageUI() {
+      const grid = document.getElementById("triageGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      TRIAGE_PROBLEMS.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "triage-card" + (item.id === selectedTriageId ? " selected" : "");
+        btn.innerHTML = `
+          <div class="triage-top">
+            <span class="triage-emoji">${item.emoji}</span>
+            <span class="triage-tag">${escapeHtml(item.tag)}</span>
+          </div>
+          <strong>${escapeHtml(item.title)}</strong>
+          <small>${escapeHtml(item.desc)}</small>
+        `;
+        btn.onclick = () => {
+          selectedTriageId = item.id;
+          renderTriageUI();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function setTriageAge(age) {
+      selectedTriageAge = age;
+      document.querySelectorAll("#ageGroupRow .seg-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.age === age);
+      });
+    }
+
+    function openTriageSection() {
+      document.getElementById("authSection")?.classList.add("hidden");
+      document.getElementById("childSection")?.classList.add("hidden");
+      document.getElementById("specialistSection")?.classList.add("hidden");
+      renderTriageUI();
+      document.getElementById("triageSection")?.classList.remove("hidden");
+    }
+
+    function skipTriage() {
+      localStorage.setItem("notqi_triage_done", "skipped");
+      document.getElementById("triageSection")?.classList.add("hidden");
+      document.getElementById("childSection")?.classList.remove("hidden");
+      setChildTab("letters");
+    }
+
+    async function confirmTriage() {
+      const chosen = TRIAGE_PROBLEMS.find((p) => p.id === selectedTriageId) || TRIAGE_PROBLEMS[0];
+      const extraNote = document.getElementById("triageNoteInput")?.value.trim() || "";
+      const diagnosisText = extraNote ? `${chosen.title} — ${extraNote}` : chosen.title;
+
+      const payload = {
+        problemId: chosen.id,
+        title: chosen.title,
+        ageGroup: selectedTriageAge,
+        goal: chosen.goal,
+        note: extraNote
+      };
+      localStorage.setItem("notqi_triage_profile", JSON.stringify(payload));
+      localStorage.setItem("notqi_triage_done", "true");
+
+      if (currentUser) {
+        await sb.from("profiles").update({
+          diagnosis: diagnosisText,
+          goal: chosen.goal
+        }).eq("id", currentUser.id);
+      }
+
+      document.getElementById("triageSection")?.classList.add("hidden");
+      document.getElementById("childSection")?.classList.remove("hidden");
+      setChildTab(chosen.defaultTab || "letters");
     }
 
     function escapeHtml(str) {
