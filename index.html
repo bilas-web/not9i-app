@@ -795,7 +795,7 @@ let authRole = "child";
     }
 
     async function afterAuth(user) {
-      if (!user) return;
+            if (!user) return;
       currentUser = user;
       localStorage.setItem("notqi_logged_in", "true");
 
@@ -830,37 +830,26 @@ let authRole = "child";
       if (profile.role === "specialist") {
         badge.textContent = "🩺 أخصائي: " + (profile.full_name || "");
         document.getElementById("childSection").classList.add("hidden");
+        document.getElementById("triageSection")?.classList.add("hidden");
         document.getElementById("specialistSection").classList.remove("hidden");
         await loadSpecialistDashboard();
       } else {
         badge.textContent = "👶 " + (profile.full_name || "طفل");
         document.getElementById("specialistSection").classList.add("hidden");
-        document.getElementById("childSection").classList.remove("hidden");
-        setChildTab("letters");
         await loadChildEvaluations(user.id);
         await loadChildRecordings(user.id);
+
+        const triageDone = localStorage.getItem("notqi_triage_done");
+        if (!triageDone) {
+          openTriageSection();
+        } else {
+          document.getElementById("triageSection")?.classList.add("hidden");
+          document.getElementById("childSection").classList.remove("hidden");
+          setChildTab("letters");
+        }
       }
     }
 
-    async function signOutApp() {
-      try {
-        await sb.auth.signOut();
-      } catch (e) {
-        console.warn("signOut error:", e);
-      }
-
-      localStorage.removeItem("notqi_logged_in");
-      currentUser = null;
-      currentProfile = null;
-      selectedChildId = null;
-
-      document.getElementById("childSection").classList.add("hidden");
-      document.getElementById("specialistSection").classList.add("hidden");
-      document.getElementById("specialistDetailCard").classList.add("hidden");
-      document.getElementById("roleBadge").classList.add("hidden");
-      document.getElementById("logoutBtn").classList.add("hidden");
-      document.getElementById("authSection").classList.remove("hidden");
-    }
 
     async function toggleRecording() {
       const recBtn = document.getElementById("recBtn");
