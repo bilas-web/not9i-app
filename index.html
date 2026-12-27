@@ -218,64 +218,64 @@
       opacity: 0;
       pointer-events: none;
     }
+
     .triage-wrap { max-width: 780px; margin: 22px auto; }
-.triage-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.triage-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 12px;
-  margin: 14px 0 18px;
-}
-.triage-card {
-  position: relative;
-  text-align: right;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F7FBFA 100%);
-  border: 1.5px solid var(--border);
-  border-radius: 16px;
-  padding: 15px;
-  cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-}
-.triage-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--primary);
-  box-shadow: 0 10px 24px rgba(47, 111, 115, 0.1);
-}
-.triage-card.selected {
-  border-color: var(--primary);
-  background: linear-gradient(180deg, #E6F2F2 0%, #D9ECEC 100%);
-  box-shadow: 0 0 0 2px rgba(47, 111, 115, 0.2);
-}
-.triage-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.triage-emoji { font-size: 1.65rem; }
-.triage-tag {
-  font-size: 0.74rem;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--primary);
-  border: 1px solid var(--border);
-}
-.triage-card strong { display: block; font-size: 1rem; margin-bottom: 4px; }
-.triage-card small { display: block; color: var(--muted); line-height: 1.45; }
+    .triage-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .triage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+    .triage-card {
+      position: relative;
+      text-align: right;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7FBFA 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .triage-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 10px 24px rgba(47, 111, 115, 0.1);
+    }
+    .triage-card.selected {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, #E6F2F2 0%, #D9ECEC 100%);
+      box-shadow: 0 0 0 2px rgba(47, 111, 115, 0.2);
+    }
+    .triage-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .triage-emoji { font-size: 1.65rem; }
+    .triage-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .triage-card strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+    .triage-card small { display: block; color: var(--muted); line-height: 1.45; }
 
-.seg-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.seg-btn {
-  background: #fff;
-  color: var(--text);
-  border: 1.5px solid var(--border);
-  padding: 8px 13px;
-  border-radius: 999px;
-  font-size: 0.88rem;
-}
-.seg-btn.active {
-  background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
-}
-.triage-footer { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-
+    .seg-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .seg-btn {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .triage-footer { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
   </style>
 </head>
 <body>
@@ -292,11 +292,13 @@
     </div>
     <div class="hdr-actions">
       <span class="pill hidden" id="roleBadge"></span>
-      <button class="pill hidden" id="logoutBtn" onclick="signOutApp()">خروج</button>
+      <button type="button" class="pill hidden" id="logoutBtn" onclick="signOutApp()">خروج</button>
     </div>
   </header>
 
-        <section id="triageSection" class="card triage-wrap hidden">
+  <main class="container">
+    <!-- شاشة الفرز -->
+    <section id="triageSection" class="card triage-wrap hidden">
       <div class="triage-header">
         <div>
           <h2 style="margin:0 0 4px;">تحديد المسار العلاجي</h2>
@@ -329,7 +331,6 @@
       </div>
     </section>
 
-  <main class="container">
     <!-- شاشة الدخول / التسجيل -->
     <section id="authSection" class="card auth-box hidden">
       <h2 style="margin:0 0 6px; text-align:center;">نطق — الأرطوفونيا</h2>
@@ -393,7 +394,7 @@
       <div class="card" style="padding:12px;">
         <div class="tabs-bar">
           <button type="button" class="btn-primary btn-sm tab-btn" id="tabLettersBtn" onclick="setChildTab('letters')">🔤 الحروف</button>
-          <button type="button" class="btn-outline btn-sm tab-btn" id="tabNumbersBtn" onclick="setChildTab('numbers')"> 🔢 الأرقام</button>
+          <button type="button" class="btn-outline btn-sm tab-btn" id="tabNumbersBtn" onclick="setChildTab('numbers')">🔢 الأرقام</button>
           <button type="button" class="btn-outline btn-sm tab-btn" id="tabAacBtn" onclick="setChildTab('aac')">🗣️ بطاقات AAC</button>
           <button type="button" class="btn-outline btn-sm tab-btn" id="tabRecsBtn" onclick="setChildTab('recs')">🎙️ تسجيلاتي</button>
           <button type="button" class="btn-outline btn-sm tab-btn" id="tabEvalBtn" onclick="setChildTab('eval')">📊 التقييم</button>
@@ -422,15 +423,15 @@
         </p>
         <div id="aacGrid" class="aac-grid"></div>
       </div>
-      
+
       <div class="card hidden" id="childTabNumbers">
-       <h3 style="margin-top:0;">الأرقام (0 — 10)</h3>
-       <p id="numbersStatus" style="color:var(--muted); margin:0 0 10px; font-size:0.9rem;">
-         اضغط على الرقم للنطق الصوتي.
-       </p>
-       <div id="numbersGrid" class="aac-grid"></div>
-     </div>
-      
+        <h3 style="margin-top:0;">الأرقام (0 — 10)</h3>
+        <p id="numbersStatus" style="color:var(--muted); margin:0 0 10px; font-size:0.9rem;">
+          اضغط على الرقم للنطق الصوتي.
+        </p>
+        <div id="numbersGrid" class="aac-grid"></div>
+      </div>
+
       <div class="card hidden" id="childTabRecs">
         <h3 style="margin-top:0;">تسجيلاتي الصوتية المحفوظة</h3>
         <div id="childRecordingsList"></div>
@@ -493,21 +494,20 @@
       "أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص",
       "ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"
     ];
-    
+
     const NUMBER_CARDS = [
-  { icon: "0️⃣", text: "صفر" },
-  { icon: "1️⃣", text: "واحد" },
-  { icon: "2️⃣", text: "اثنان" },
-  { icon: "3️⃣", text: "ثلاثة" },
-  { icon: "4️⃣", text: "أربعة" },
-  { icon: "5️⃣", text: "خمسة" },
-  { icon: "6️⃣", text: "ستة" },
-  { icon: "7️⃣", text: "سبعة" },
-  { icon: "8️⃣", text: "ثمانية" },
-  { icon: "9️⃣", text: "تسعة" },
-  { icon: "🔟", text: "عشرة" }
-];
-    
+      { icon: "0️⃣", text: "صفر" },
+      { icon: "1️⃣", text: "واحد" },
+      { icon: "2️⃣", text: "اثنان" },
+      { icon: "3️⃣", text: "ثلاثة" },
+      { icon: "4️⃣", text: "أربعة" },
+      { icon: "5️⃣", text: "خمسة" },
+      { icon: "6️⃣", text: "ستة" },
+      { icon: "7️⃣", text: "سبعة" },
+      { icon: "8️⃣", text: "ثمانية" },
+      { icon: "9️⃣", text: "تسعة" },
+      { icon: "🔟", text: "عشرة" }
+    ];
 
     const AAC_CARDS = [
       { icon: "💧", text: "أريد ماء" },
@@ -518,55 +518,56 @@
       { icon: "❤️", text: "اريد الذهاب" },
       { icon: "✅", text: "نعم" },
       { icon: "❌", text: "لا" },
-  { icon: "⏳", text: "انتظر" },
-  { icon: "🔁", text: "أعد من فضلك" },
-  { icon: "🤕", text: "يؤلمني" },
-  { icon: "🙏", text: "شكراً" },
-  { icon: "😊", text: "أنا بخير" },
-  { icon: "😴", text: "أنا متعب" },
-  { icon: "🏥", text: "أريد الطبيب" },
-  { icon: "🏠", text: "أريد المنزل" },
+      { icon: "⏳", text: "انتظر" },
+      { icon: "🔁", text: "أعد من فضلك" },
+      { icon: "🤕", text: "يؤلمني" },
+      { icon: "🙏", text: "شكراً" },
+      { icon: "😊", text: "أنا بخير" },
+      { icon: "😴", text: "أنا متعب" },
+      { icon: "🏥", text: "أريد الطبيب" },
+      { icon: "🏠", text: "أريد المنزل" },
       { icon: "🚫", text: "كفى" },
-  { icon: "🧃", text: "أريد عصير" },
-  { icon: "🍞", text: "أريد خبز" },
-  { icon: "🍬", text: "أريد حلوى" },
-  { icon: "🧷", text: "تغيير الحفاض" },
-  { icon: "🧻", text: "أريد منشفة" },
-  { icon: "🛏️", text: "أريد الغطاء" }, // بدّلها بـ 🛏️ أو 🧣 حسب إيموجي هاتفك
-  { icon: "😪", text: "أنا نعسان" },
-  { icon: "🥶", text: "برد" },
-  { icon: "🥵", text: "حر" },
-  { icon: "🚲", text: "أريد الدراجة" },
-  { icon: "🪆", text: "أريد الدمية" },
-  { icon: "🧩", text: "أريد التركيب" },
-  { icon: "🖍️", text: "أريد التلوين" },
-  { icon: "🎵", text: "أريد أغنية" },
-  { icon: "🏃", text: "أريد الجري" },
-  { icon: "🦘", text: "أريد القفز" },
-  { icon: "🛝", text: "أريد الذهاب للحديقة" },
-  { icon: "👀", text: "انظر" },
-  { icon: "👦", text: "أخي" },
-  { icon: "👧", text: "أختي" },
-  { icon: "👵", text: "جدتي" },
-  { icon: "👴", text: "جدي" },
-  { icon: "🧑‍🏫", text: "المعلم" },
-  { icon: "🤝", text: "صديقي" },
-  { icon: "😒", text: "منزعج" },
-  { icon: "🤩", text: "متحمس" },
-  { icon: "😳", text: "خجلان" },
-  { icon: "🙅", text: "لا أريد" },
-  { icon: "👆", text: "أريد هذا" },
-  { icon: "🤲", text: "أعطني" },
-  { icon: "🙋", text: "دوري أنا" },
-  { icon: "🙇", text: "آسف" },
-  { icon: "👋", text: "مرحباً" },
-  { icon: "🙋‍♂️", text: "إلى اللقاء" },
-  { icon: "🤯", text: "يؤلمني رأسي" },
-  { icon: "🤢", text: "يؤلمني بطني" },
-  { icon: "🔊", text: "الصوت عالٍ جداً" },
-  { icon: "🔆", text: "الضوء قوي" }
+      { icon: "🧃", text: "أريد عصير" },
+      { icon: "🍞", text: "أريد خبز" },
+      { icon: "🍬", text: "أريد حلوى" },
+      { icon: "🧷", text: "تغيير الحفاض" },
+      { icon: "🧻", text: "أريد منشفة" },
+      { icon: "🛏️", text: "أريد الغطاء" },
+      { icon: "😪", text: "أنا نعسان" },
+      { icon: "🥶", text: "برد" },
+      { icon: "🥵", text: "حر" },
+      { icon: "🚲", text: "أريد الدراجة" },
+      { icon: "🪆", text: "أريد الدمية" },
+      { icon: "🧩", text: "أريد التركيب" },
+      { icon: "🖍️", text: "أريد التلوين" },
+      { icon: "🎵", text: "أريد أغنية" },
+      { icon: "🏃", text: "أريد الجري" },
+      { icon: "🦘", text: "أريد القفز" },
+      { icon: "🛝", text: "أريد الذهاب للحديقة" },
+      { icon: "👀", text: "انظر" },
+      { icon: "👦", text: "أخي" },
+      { icon: "👧", text: "أختي" },
+      { icon: "👵", text: "جدتي" },
+      { icon: "👴", text: "جدي" },
+      { icon: "🧑‍🏫", text: "المعلم" },
+      { icon: "🤝", text: "صديقي" },
+      { icon: "😒", text: "منزعج" },
+      { icon: "🤩", text: "متحمس" },
+      { icon: "😳", text: "خجلان" },
+      { icon: "🙅", text: "لا أريد" },
+      { icon: "👆", text: "أريد هذا" },
+      { icon: "🤲", text: "أعطني" },
+      { icon: "🙋", text: "دوري أنا" },
+      { icon: "🙇", text: "آسف" },
+      { icon: "👋", text: "مرحباً" },
+      { icon: "🙋‍♂️", text: "إلى اللقاء" },
+      { icon: "🤯", text: "يؤلمني رأسي" },
+      { icon: "🤢", text: "يؤلمني بطني" },
+      { icon: "🔊", text: "الصوت عالٍ جداً" },
+      { icon: "🔆", text: "الضوء قوي" }
     ];
-let authRole = "child";
+
+    let authRole = "child";
     let authMode = "signup";
     let currentUser = null;
     let currentProfile = null;
@@ -590,7 +591,7 @@ let authRole = "child";
       bg.appendChild(frag);
     }
 
-        function initStaticUI() {
+    function initStaticUI() {
       const grid = document.getElementById("lettersGrid");
       const evalSelect = document.getElementById("evalLetterSelect");
       grid.innerHTML = "";
@@ -640,11 +641,10 @@ let authRole = "child";
       }
     }
 
-
     function setChildTab(tab) {
       const map = {
         letters: "childTabLetters",
-         numbers: "childTabNumbers",
+        numbers: "childTabNumbers",
         aac: "childTabAac",
         recs: "childTabRecs",
         eval: "childTabEval"
@@ -656,7 +656,7 @@ let authRole = "child";
 
       const btns = {
         letters: "tabLettersBtn",
-         numbers: "tabLettersBtn",
+        numbers: "tabNumbersBtn",
         aac: "tabAacBtn",
         recs: "tabRecsBtn",
         eval: "tabEvalBtn"
@@ -795,7 +795,7 @@ let authRole = "child";
     }
 
     async function afterAuth(user) {
-            if (!user) return;
+      if (!user) return;
       currentUser = user;
       localStorage.setItem("notqi_logged_in", "true");
 
@@ -849,7 +849,6 @@ let authRole = "child";
         }
       }
     }
-
 
     async function toggleRecording() {
       const recBtn = document.getElementById("recBtn");
@@ -1106,7 +1105,7 @@ let authRole = "child";
       }
     }
 
-        const TRIAGE_PROBLEMS = [
+    const TRIAGE_PROBLEMS = [
       {
         id: "stuttering",
         title: "تأتأة / اضطراب الطلاقة",
@@ -1238,6 +1237,27 @@ let authRole = "child";
       document.getElementById("triageSection")?.classList.add("hidden");
       document.getElementById("childSection")?.classList.remove("hidden");
       setChildTab(chosen.defaultTab || "letters");
+    }
+
+    async function signOutApp() {
+      try {
+        if (typeof sb !== "undefined" && sb?.auth) {
+          await sb.auth.signOut();
+        }
+      } catch (err) {
+        console.warn("Sign out error:", err);
+      } finally {
+        currentUser = null;
+        currentProfile = null;
+        localStorage.removeItem("notqi_logged_in");
+
+        document.getElementById("childSection")?.classList.add("hidden");
+        document.getElementById("specialistSection")?.classList.add("hidden");
+        document.getElementById("triageSection")?.classList.add("hidden");
+        document.getElementById("logoutBtn")?.classList.add("hidden");
+        document.getElementById("roleBadge")?.classList.add("hidden");
+        document.getElementById("authSection")?.classList.remove("hidden");
+      }
     }
 
     function escapeHtml(str) {
