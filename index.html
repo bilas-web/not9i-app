@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html><html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -52,6 +51,9 @@
       border-radius: 999px;
       font-size: 0.82rem;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
     .container { max-width: 980px; margin: 0 auto; padding: 18px; }
     .card {
@@ -93,6 +95,32 @@
     .error-text { color: var(--danger); font-size: 0.9rem; margin-top: 10px; text-align: center; min-height: 20px; }
     .ok-text { color: var(--ok); font-size: 0.9rem; margin-top: 10px; text-align: center; }
 
+    /* Menu Hamburger */
+    .menu-panel {
+      position: fixed;
+      right: -300px;
+      top: 0;
+      width: 280px;
+      height: 100%;
+      background: #fff;
+      z-index: 100;
+      box-shadow: -5px 0 20px rgba(0,0,0,0.15);
+      transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+    .menu-panel.open { right: 0; }
+    .menu-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
+    .menu-body { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; flex-grow: 1; }
+    .menu-item { text-align: right; padding: 12px 15px; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--text); background: transparent; transition: 0.15s; width: 100%; display: flex; align-items: center; gap: 10px; }
+    .menu-item:hover { background: var(--accent); }
+    .menu-item.active { background: var(--primary); color: #fff; }
+    .menu-footer { border-top: 1px solid var(--border); padding-top: 15px; }
+
+    .hamburger-btn { font-size: 1.5rem; line-height: 1; padding: 5px 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+
     .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; }
     .tab-btn { width: auto; }
 
@@ -113,6 +141,10 @@
     }
     .letter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .letter-btn.mastered { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+
+    .aac-tabs { display: flex; gap: 5px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; overflow-x: auto; }
+    .aac-tab-btn { background: none; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .aac-tab-btn.active { background: var(--primary); color: #fff; }
 
     .aac-grid {
       display: grid;
@@ -164,7 +196,7 @@
       justify-content: center;
       gap: 14px;
       z-index: 9999;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.4s ease;
     }
     .splash-letters-bg {
       position: absolute;
@@ -190,27 +222,31 @@
       z-index: 2;
     }
     .splash-logo {
-      width: 118px;
-      height: 118px;
-      border-radius: 26px;
+      width: 120px;
+      height: 120px;
+      border-radius: 28px;
       object-fit: cover;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
-      animation: notqiSpinStop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      animation: notqiSpinDouble 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
     }
-    @keyframes notqiSpinStop {
-      0% { transform: rotate(-240deg) scale(0.72); opacity: 0.25; }
-      100% { transform: rotate(0deg) scale(1); opacity: 1; }
+    @keyframes notqiSpinDouble {
+      0% { transform: rotate(0deg) scale(0.6); opacity: 0.2; }
+      50% { transform: rotate(360deg) scale(1.1); opacity: 1; }
+      100% { transform: rotate(720deg) scale(1); opacity: 0; }
     }
     .splash-title {
       margin: 0;
-      font-size: 30px;
+      font-size: 32px;
       color: #ffffff;
       font-weight: 800;
       letter-spacing: 0.5px;
+      opacity: 0;
+      animation: fadeIn 0.4s 0.7s forwards;
     }
+    @keyframes fadeIn { to { opacity: 1; } }
     #splash-screen.hide { opacity: 0; pointer-events: none; }
 
-    /* شاشة الفرز العصرية بعد الـ Splash */
+    /* شاشات التشخيص (Triage) */
     .triage-wrap {
       max-width: 820px;
       margin: 18px auto;
@@ -267,24 +303,11 @@
     .triage-card strong { display: block; font-size: 1rem; margin-bottom: 4px; color: var(--text); }
     .triage-card small { display: block; color: var(--muted); line-height: 1.45; }
 
-    .seg-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .seg-btn {
-      background: #fff;
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-    }
-    .seg-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .triage-footer { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .triage-footer { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 16px; }
   </style>
 </head>
 <body>
+  <!-- شاشة الترحيب العصرية -->
   <div id="splash-screen" aria-hidden="true">
     <div class="splash-letters-bg" id="splashLettersBg"></div>
     <img src="./icon-192.png" alt="شعار نطق" class="splash-logo" />
@@ -297,194 +320,245 @@
       <span id="hdrSub">منصة متابعة النطق السحابية</span>
     </div>
     <div class="hdr-actions">
-      <span class="pill hidden" id="roleBadge"></span>
-      <button type="button" class="pill hidden" id="logoutBtn" onclick="signOutApp()">خروج</button>
+      <button type="button" class="pill hamburger-btn" id="menuToggleBtn" onclick="toggleMenu()" title="القائمة">
+        ☰
+      </button>
     </div>
   </header>
 
+  <!-- القائمة الجانبية (Hamburger Menu) -->
+  <aside class="menu-panel" id="sideMenu">
+    <div>
+      <div class="menu-header">
+        <strong>المحاور العلاجية</strong>
+        <button type="button" class="btn-outline btn-sm" onclick="toggleMenu()">✕</button>
+      </div>
+      <div class="menu-body">
+        <button type="button" class="menu-item active" id="menuNavMain" onclick="switchNav('main')">
+          <span>🏠</span> الصفحة الرئيسية
+        </button>
+        <button type="button" class="menu-item" id="menuNavLetters" onclick="switchNav('letters')">
+          <span>🔤</span> تدريب الحروف (28)
+        </button>
+        <button type="button" class="menu-item" id="menuNavNumbers" onclick="switchNav('numbers')">
+          <span>🔢</span> الأرقام الناطقة (1-30)
+        </button>
+        <button type="button" class="menu-item" id="menuNavAac" onclick="switchNav('aac')">
+          <span>🗣️</span> بطاقات التواصل AAC
+        </button>
+        <button type="button" class="menu-item" id="menuNavVocab" onclick="switchNav('vocab')">
+          <span>🖼️</span> الأثاث والمأكولات
+        </button>
+        <button type="button" class="menu-item" id="menuNavRecs" onclick="switchNav('recs')">
+          <span>🎙️</span> التسجيل الصوتي
+        </button>
+        <button type="button" class="menu-item" id="menuNavEval" onclick="switchNav('eval')">
+          <span>📊</span> التقييم والمتابعة
+        </button>
+      </div>
+    </div>
+    <div class="menu-footer">
+      <button type="button" class="btn-danger" style="width:100%;" onclick="signOutApp()">
+        تسجيل الخروج
+      </button>
+    </div>
+  </aside>
+
   <main class="container">
-    <!-- شاشة الفرز العصرية بعد الـ Splash -->
-    <section id="triageSection" class="card triage-wrap hidden">
+    <!-- 1. شاشة التشخيص الأولى (تعدد الاختيارات) -->
+    <section id="triageStep1" class="card triage-wrap hidden">
       <div class="triage-header">
         <div>
-          <h2 style="margin:0 0 4px;">تحديد المسار العلاجي</h2>
+          <h2 style="margin:0 0 4px;">تشخيص الحالة اللغوية</h2>
           <p style="margin:0; color:var(--muted); font-size:0.92rem;">
-            اختر المشكل الأبرز ليتم تكييف التمارين والبطاقات تلقائياً.
+            حدد كافة التحديات أو الاضطرابات التي يواجهها المريض.
           </p>
         </div>
-        <span class="badge b-ok" id="triageStepBadge">خطوة سريعة</span>
+        <span class="badge b-ok">الخطوة 1 من 3</span>
       </div>
 
       <div id="triageGrid" class="triage-grid"></div>
 
-      <label>الفئة العمرية</label>
-      <div class="seg-row" id="ageGroupRow">
-        <button type="button" class="seg-btn active" data-age="طفل" onclick="setTriageAge('طفل')">👶 طفل</button>
-        <button type="button" class="seg-btn" data-age="مراهق" onclick="setTriageAge('مراهق')">🧑 مراهق</button>
-        <button type="button" class="seg-btn" data-age="بالغ" onclick="setTriageAge('بالغ')">🧔 بالغ</button>
-      </div>
-
-      <label>ملاحظة المريض / الولي (اختياري)</label>
-      <div class="field">
-        <input id="triageNoteInput" type="text" placeholder="مثال: يتلعثم في بداية الجملة أو صعوبة في حرف الراء..." />
-      </div>
-
       <div class="triage-footer">
-        <button type="button" class="btn-outline btn-sm" onclick="skipTriage()">تخطي الآن</button>
-        <button type="button" class="btn-primary btn-sm" style="width:auto; padding:11px 22px;" onclick="confirmTriage()">
-          متابعة إلى التطبيق ←
+        <div></div>
+        <button type="button" class="btn-primary btn-sm" style="width:auto; padding:11px 24px;" onclick="goToTriageStep2()">
+          التالي ←
         </button>
       </div>
     </section>
 
-    <!-- شاشة الدخول / التسجيل -->
-    <section id="authSection" class="card auth-box hidden">
-      <h2 style="margin:0 0 6px; text-align:center;">نطق — الأرطوفونيا</h2>
-      <p style="margin:0 0 14px; text-align:center; color:var(--muted); font-size:0.92rem;">
-        اختر جهتك للدخول أو إنشاء حساب جديد
-      </p>
-
-      <div class="grid-2 field">
-        <button type="button" class="btn-outline active" id="roleChildBtn" onclick="setRole('child')">👶 أنا طفل / ولي أمر</button>
-        <button type="button" class="btn-outline" id="roleSpecBtn" onclick="setRole('specialist')">🩺 أنا أخصائي</button>
+    <!-- 2. شاشة التشخيص الثانية (الجنس، العمر، وتاريخ الميلاد) -->
+    <section id="triageStep2" class="card triage-wrap hidden">
+      <div class="triage-header">
+        <div>
+          <h2 style="margin:0 0 4px;">البيانات الديموغرافية للمريض</h2>
+          <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+            أدخل المعلومات الأساسية لتكييف الخطة العلاجية بدقة.
+          </p>
+        </div>
+        <span class="badge b-ok">الخطوة 2 من 3</span>
       </div>
 
-      <div class="grid-2 field">
-        <button type="button" class="btn-primary" id="modeSignupBtn" onclick="setAuthMode('signup')">إنشاء حساب</button>
-        <button type="button" class="btn-outline" id="modeLoginBtn" onclick="setAuthMode('login')">تسجيل الدخول</button>
+      <div class="grid-2">
+        <div class="field">
+          <label>الجنس</label>
+          <select id="triageGender">
+            <option value="male">ذكر</option>
+            <option value="female">أنثى</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>السنة</label>
+          <input type="number" id="triageYear" min="1950" max="2026" placeholder="مثال: 2018" />
+        </div>
       </div>
 
-      <div id="signupFields">
-        <div id="childFields">
-          <div class="field">
-            <label>اسم الطفل</label>
-            <input id="childName" type="text" placeholder="مثال: آدم" />
-          </div>
-          <div class="field">
-            <label>العمر</label>
-            <input id="childAge" type="number" min="2" max="18" placeholder="5" />
-          </div>
-          <div class="field">
-            <label>التشخيص / الملاحظة</label>
-            <input id="childDiag" type="text" placeholder="مثال: لدغة في حرف الراء" />
-          </div>
-          <div class="field">
-            <label>الهدف العلاجي</label>
-            <input id="childGoal" type="text" placeholder="مثال: إتقان مخارج الحروف" />
-          </div>
-        </div>
+      <div class="triage-footer">
+        <button type="button" class="btn-outline btn-sm" onclick="showSection('triageStep1')">السابق</button>
+        <button type="button" class="btn-primary btn-sm" style="width:auto; padding:11px 24px;" onclick="goToTriageStep3()">
+          التالي ←
+        </button>
+      </div>
+    </section>
 
-        <div id="specFields" class="hidden">
-          <div class="field">
-            <label>اسم الأخصائي</label>
-            <input id="specName" type="text" placeholder="مثال: أ. سارة" />
-          </div>
-        </div>
+    <!-- 3. شاشة الحساب والأدوار (الخطوة 3 والأخيرة) -->
+    <section id="triageStep3" class="card auth-box hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h2 style="margin:0;">إنشاء حساب الدخول</h2>
+        <span class="badge b-ok">الخطوة 3 من 3</span>
+      </div>
+
+      <div class="grid-2 field" id="roleSelector">
+        <button type="button" class="btn-outline active" id="roleChildBtn" onclick="setRole('child')">👶 طفل</button>
+        <button type="button" class="btn-outline" id="roleParentBtn" onclick="setRole('parent')">👪 ولي أمر</button>
+        <button type="button" class="btn-outline" id="roleDiagBtn" onclick="setRole('diagnostician')">📋 ممرض تشخيصي</button>
+        <button type="button" class="btn-outline" id="roleSpecBtn" onclick="setRole('specialist')">🩺 أخصائي</button>
+      </div>
+
+      <div class="field">
+        <label>الاسم الكامل</label>
+        <input type="text" id="authFullName" placeholder="الاسم الكامل" />
       </div>
 
       <div class="field">
         <label>البريد الإلكتروني</label>
-        <input id="emailInput" type="email" autocomplete="email" placeholder="name@example.com" />
+        <input type="email" id="authEmail" autocomplete="email" placeholder="email@domain.com" />
+      </div>
+
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" id="authPassword" autocomplete="current-password" placeholder="••••••••" />
+      </div>
+
+      <div class="triage-footer">
+        <button type="button" class="btn-outline btn-sm" onclick="showSection('triageStep2')">السابق</button>
+        <button type="button" class="btn-primary btn-sm" style="width:auto; padding:11px 24px;" onclick="submitFullRegistration()">
+          تأكيد وإنشاء الحساب ←
+        </button>
+      </div>
+      <div id="authMsg" class="error-text"></div>
+
+      <div style="margin-top:15px; text-align:center;">
+        <a href="#" onclick="showSection('loginBox'); return false;" style="color:var(--primary); font-size:0.88rem;">لديك حساب بالفعل؟ سجل الدخول</a>
+      </div>
+    </section>
+
+    <!-- شاشة تسجيل الدخول المباشر -->
+    <section id="loginBox" class="card auth-box hidden">
+      <h2 style="margin:0 0 6px; text-align:center;">تسجيل الدخول</h2>
+      <p style="margin:0 0 14px; text-align:center; color:var(--muted); font-size:0.92rem;">
+        أدخل بريدك الإلكتروني وكلمة المرور
+      </p>
+
+      <div class="field">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="loginEmail" autocomplete="email" placeholder="example@domain.com" />
       </div>
       <div class="field">
         <label>كلمة المرور</label>
-        <input id="passwordInput" type="password" autocomplete="current-password" placeholder="••••••••" />
+        <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••" />
       </div>
 
-      <button type="button" class="btn-primary" id="submitAuthBtn" onclick="submitAuth()">إنشاء الحساب</button>
-      <div id="authMsg" class="error-text"></div>
+      <button type="button" class="btn-primary" onclick="loginDirect()">دخول</button>
+      <div id="loginMsg" class="error-text"></div>
+
+      <div style="margin-top:15px; text-align:center;">
+        <a href="#" onclick="showSection('triageStep1'); return false;" style="color:var(--primary); font-size:0.88rem;">مستخدم جديد؟ ابدأ التشخيص</a>
+      </div>
     </section>
 
-    <!-- واجهة الطفل / ولي الأمر -->
-    <section id="childSection" class="hidden">
-      <div class="card" style="padding:12px;">
-        <div class="tabs-bar">
-          <button type="button" class="btn-primary btn-sm tab-btn" id="tabLettersBtn" onclick="setChildTab('letters')">🔤 الحروف</button>
-          <button type="button" class="btn-outline btn-sm tab-btn" id="tabNumbersBtn" onclick="setChildTab('numbers')">🔢 الأرقام</button>
-          <button type="button" class="btn-outline btn-sm tab-btn" id="tabAacBtn" onclick="setChildTab('aac')">🗣️ بطاقات AAC</button>
-          <button type="button" class="btn-outline btn-sm tab-btn" id="tabRecsBtn" onclick="setChildTab('recs')">🎙️ تسجيلاتي</button>
-          <button type="button" class="btn-outline btn-sm tab-btn" id="tabEvalBtn" onclick="setChildTab('eval')">📊 التقييم</button>
+    <!-- واجهة المستخدم الرئيسية -->
+    <section id="appDashboard" class="hidden">
+      <!-- تبويب الصفحة الرئيسية (نظرة عامة) -->
+      <div id="tabContent_main">
+        <div class="card">
+          <h2>مرحباً بك في منصة نطق</h2>
+          <p style="color:var(--muted);">اختر أحد الأقسام أدناه لبدء التدريب والتواصل العلاجي.</p>
+          <div class="grid-2" style="margin-top:15px;">
+            <button type="button" class="btn-outline" onclick="switchNav('letters')">🔤 تدريب الحروف (28)</button>
+            <button type="button" class="btn-outline" onclick="switchNav('numbers')">🔢 الأرقام الناطقة (1-30)</button>
+            <button type="button" class="btn-outline" onclick="switchNav('aac')">🗣️ بطاقات التواصل اليومي</button>
+            <button type="button" class="btn-outline" onclick="switchNav('vocab')">🖼️ الأثاث والمأكولات</button>
+            <button type="button" class="btn-outline" onclick="switchNav('recs')">🎙️ التسجيل الصوتي</button>
+          </div>
         </div>
       </div>
 
-      <div class="card" id="childTabLetters">
+      <!-- تبويب الحروف -->
+      <div class="card hidden" id="tabContent_letters">
         <h3 style="margin-top:0;">تدريب الحروف الـ 28</h3>
         <p style="color:var(--muted); margin:0 0 8px;">
           الحرف المختار: <strong id="selectedLetterLabel">أ</strong>
         </p>
         <div id="lettersGrid" class="letters-grid"></div>
-
-        <div class="rec-controls">
-          <button type="button" class="btn-primary btn-sm" style="width:auto;" id="recBtn" onclick="toggleRecording()">🎙️ سجّل صوتك</button>
-          <button type="button" class="btn-outline btn-sm" id="playPreviewBtn" onclick="playPreview()" disabled>▶️ استماع للمعاينة</button>
-          <button type="button" class="btn-outline btn-sm" id="uploadBtn" onclick="uploadRecording()" disabled>✅ حفظ التسجيل</button>
-          <span id="recStatus" style="color:var(--muted); font-size:0.9rem;">جاهز للتسجيل</span>
-        </div>
       </div>
 
-      <div class="card hidden" id="childTabAac">
-        <h3 style="margin-top:0;">بطاقات التواصل (AAC)</h3>
-        <p id="aacStatus" style="color:var(--muted); margin:0 0 10px; font-size:0.9rem;">
-          اضغط على البطاقة للنطق الصوتي.
-        </p>
-        <div id="aacGrid" class="aac-grid"></div>
-      </div>
-
-      <div class="card hidden" id="childTabNumbers">
-        <h3 style="margin-top:0;">الأرقام (0 — 10)</h3>
-        <p id="numbersStatus" style="color:var(--muted); margin:0 0 10px; font-size:0.9rem;">
-          اضغط على الرقم للنطق الصوتي.
-        </p>
+      <!-- تبويب الأرقام حتى 30 -->
+      <div class="card hidden" id="tabContent_numbers">
+        <h3 style="margin-top:0;">الأرقام الناطقة (1 — 30)</h3>
+        <p style="color:var(--muted); margin:0 0 8px;">اضغط على الرقم للنطق الصوتي.</p>
         <div id="numbersGrid" class="aac-grid"></div>
       </div>
 
-      <div class="card hidden" id="childTabRecs">
-        <h3 style="margin-top:0;">تسجيلاتي الصوتية المحفوظة</h3>
-        <div id="childRecordingsList"></div>
+      <!-- تبويب بطاقات AAC -->
+      <div class="card hidden" id="tabContent_aac">
+        <h3 style="margin-top:0;">بطاقات التواصل العاطفي والاجتماعي</h3>
+        <div class="aac-tabs" id="aacTabsBar">
+          <button type="button" class="aac-tab-btn active" onclick="switchCategory('needs', this)">الاحتياجات</button>
+          <button type="button" class="aac-tab-btn" onclick="switchCategory('emotions', this)">المشاعر</button>
+          <button type="button" class="aac-tab-btn" onclick="switchCategory('social', this)">التفاعل الاجتماعي</button>
+        </div>
+        <div id="aacGrid" class="aac-grid"></div>
       </div>
 
-      <div class="card hidden" id="childTabEval">
-        <h3 style="margin-top:0;">تقييم الأخصائي لحسابي</h3>
+      <!-- تبويب مفردات البيئة (الأثاث والمأكولات) -->
+      <div class="card hidden" id="tabContent_vocab">
+        <h3 style="margin-top:0;">البيئة المحيطة (الأثاث والمأكولات)</h3>
+        <div class="aac-tabs">
+          <button type="button" class="aac-tab-btn active" onclick="switchCategory('furniture', this)">أثاث منزلي</button>
+          <button type="button" class="aac-tab-btn" onclick="switchCategory('food', this)">مأكولات ومشروبات</button>
+        </div>
+        <div id="vocabGrid" class="aac-grid"></div>
+      </div>
+
+      <!-- تبويب التسجيل الصوتي -->
+      <div class="card hidden" id="tabContent_recs">
+        <h3 style="margin-top:0;">التسجيل الصوتي والتحليل</h3>
+        <div class="rec-controls">
+          <button type="button" class="btn-primary btn-sm" id="recBtn" onclick="toggleRecording()">🎙️ سجّل صوتك</button>
+          <button type="button" class="btn-outline btn-sm" id="playPreviewBtn" onclick="playPreview()" disabled>▶️ استماع للمعاينة</button>
+          <button type="button" class="btn-outline btn-sm" id="uploadBtn" onclick="uploadRecording()" disabled>✅ حفظ التسجيل</button>
+          <span id="recStatus" style="color:var(--muted);">جاهز للتسجيل</span>
+        </div>
+        <div id="childRecordingsList" style="margin-top:15px;"></div>
+      </div>
+
+      <!-- تبويب التقييم والمتابعة -->
+      <div class="card hidden" id="tabContent_eval">
+        <h3 style="margin-top:0;">التقييم والمتابعة العلاجية</h3>
         <div id="progressText" style="color:var(--muted);">نسبة الإتقان: 0% (0/28)</div>
         <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
         <div id="childEvaluationsBox" style="color:var(--muted);">لم يضف الأخصائي تقييماً بعد.</div>
-      </div>
-    </section>
-
-    <!-- واجهة الأخصائي -->
-    <section id="specialistSection" class="hidden">
-      <div class="card">
-        <h3 style="margin-top:0;">لوحة الأخصائي — متابعة الأطفال</h3>
-        <div id="childrenList"></div>
-      </div>
-
-      <div class="card hidden" id="specialistDetailCard">
-        <h3 style="margin-top:0;" id="detailChildTitle">ملف الطفل</h3>
-        <p id="detailChildMeta" style="color:var(--muted);"></p>
-
-        <div class="grid-2">
-          <div class="field">
-            <label>الحرف</label>
-            <select id="evalLetterSelect"></select>
-          </div>
-          <div class="field">
-            <label>الحالة</label>
-            <select id="evalStatusSelect">
-              <option value="mastered">متقن</option>
-              <option value="improving">تحسّن</option>
-              <option value="retry">يحتاج إعادة</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label>ملاحظة الأخصائي</label>
-          <textarea id="evalNoteInput" rows="2" placeholder="اكتب ملاحظة علاجية مختصرة..."></textarea>
-        </div>
-        <button type="button" class="btn-primary btn-sm" style="width:auto;" onclick="saveEvaluation()">💾 حفظ التقييم</button>
-        <div id="evalMsg" class="ok-text"></div>
-
-        <h4 style="margin-top:20px;">تسجيلات الطفل الصوتية</h4>
-        <div id="specialistRecordingsList"></div>
       </div>
     </section>
   </main>
@@ -496,153 +570,66 @@
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const LETTERS = [
-      "أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص",
-      "ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"
-    ];
+    const LETTERS = ["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
 
     const NUMBER_CARDS = [
-      { icon: "0️⃣", text: "صفر" },
-      { icon: "1️⃣", text: "واحد" },
-      { icon: "2️⃣", text: "اثنان" },
-      { icon: "3️⃣", text: "ثلاثة" },
-      { icon: "4️⃣", text: "أربعة" },
-      { icon: "5️⃣", text: "خمسة" },
-      { icon: "6️⃣", text: "ستة" },
-      { icon: "7️⃣", text: "سبعة" },
-      { icon: "8️⃣", text: "ثمانية" },
-      { icon: "9️⃣", text: "تسعة" },
-      { icon: "🔟", text: "عشرة" }
-    ];
-
-    const AAC_CARDS = [
-      { icon: "💧", text: "أريد ماء" },
-      { icon: "🍽️", text: "أنا جائع" },
-      { icon: "🚽", text: "أريد الحمام" },
-      { icon: "🛑", text: "توقف" },
-      { icon: "🆘", text: "ساعدني" },
-      { icon: "❤️", text: "اريد الذهاب" },
-      { icon: "✅", text: "نعم" },
-      { icon: "❌", text: "لا" },
-      { icon: "⏳", text: "انتظر" },
-      { icon: "🔁", text: "أعد من فضلك" },
-      { icon: "🤕", text: "يؤلمني" },
-      { icon: "🙏", text: "شكراً" },
-      { icon: "😊", text: "أنا بخير" },
-      { icon: "😴", text: "أنا متعب" },
-      { icon: "🏥", text: "أريد الطبيب" },
-      { icon: "🏠", text: "أريد المنزل" },
-      { icon: "🚫", text: "كفى" },
-      { icon: "🧃", text: "أريد عصير" },
-      { icon: "🍞", text: "أريد خبز" },
-      { icon: "🍬", text: "أريد حلوى" },
-      { icon: "🧷", text: "تغيير الحفاض" },
-      { icon: "🧻", text: "أريد منشفة" },
-      { icon: "🛏️", text: "أريد الغطاء" },
-      { icon: "😪", text: "أنا نعسان" },
-      { icon: "🥶", text: "برد" },
-      { icon: "🥵", text: "حر" },
-      { icon: "🚲", text: "أريد الدراجة" },
-      { icon: "🪆", text: "أريد الدمية" },
-      { icon: "🧩", text: "أريد التركيب" },
-      { icon: "🖍️", text: "أريد التلوين" },
-      { icon: "🎵", text: "أريد أغنية" },
-      { icon: "🏃", text: "أريد الجري" },
-      { icon: "🦘", text: "أريد القفز" },
-      { icon: "🛝", text: "أريد الذهاب للحديقة" },
-      { icon: "👀", text: "انظر" },
-      { icon: "👦", text: "أخي" },
-      { icon: "👧", text: "أختي" },
-      { icon: "👵", text: "جدتي" },
-      { icon: "👴", text: "جدي" },
-      { icon: "🧑‍🏫", text: "المعلم" },
-      { icon: "🤝", text: "صديقي" },
-      { icon: "😒", text: "منزعج" },
-      { icon: "🤩", text: "متحمس" },
-      { icon: "😳", text: "خجلان" },
-      { icon: "🙅", text: "لا أريد" },
-      { icon: "👆", text: "أريد هذا" },
-      { icon: "🤲", text: "أعطني" },
-      { icon: "🙋", text: "دوري أنا" },
-      { icon: "🙇", text: "آسف" },
-      { icon: "👋", text: "مرحباً" },
-      { icon: "🙋‍♂️", text: "إلى اللقاء" },
-      { icon: "🤯", text: "يؤلمني رأسي" },
-      { icon: "🤢", text: "يؤلمني بطني" },
-      { icon: "🔊", text: "الصوت عالٍ جداً" },
-      { icon: "🔆", text: "الضوء قوي" }
+      { icon: "1️⃣", text: "واحد" }, { icon: "2️⃣", text: "اثنان" }, { icon: "3️⃣", text: "ثلاثة" },
+      { icon: "4️⃣", text: "أربعة" }, { icon: "5️⃣", text: "خمسة" }, { icon: "6️⃣", text: "ستة" },
+      { icon: "7️⃣", text: "سبعة" }, { icon: "8️⃣", text: "ثمانية" }, { icon: "9️⃣", text: "تسعة" },
+      { icon: "🔟", text: "عشرة" }, { icon: "1️⃣1️⃣", text: "أحد عشر" }, { icon: "1️⃣2️⃣", text: "اثنا عشر" },
+      { icon: "1️⃣3️⃣", text: "ثلاثة عشر" }, { icon: "1️⃣4️⃣", text: "أربعة عشر" }, { icon: "1️⃣5️⃣", text: "خمسة عشر" },
+      { icon: "1️⃣6️⃣", text: "ستة عشر" }, { icon: "1️⃣7️⃣", text: "سبعة عشر" }, { icon: "1️⃣8️⃣", text: "ثمانية عشر" },
+      { icon: "1️⃣9️⃣", text: "تسعة عشر" }, { icon: "2️⃣0️⃣", text: "عشرون" }, { icon: "2️⃣1️⃣", text: "واحد وعشرون" },
+      { icon: "2️⃣2️⃣", text: "اثنان وعشرون" }, { icon: "2️⃣3️⃣", text: "ثلاثة وعشرون" }, { icon: "2️⃣4️⃣", text: "أربعة وعشرون" },
+      { icon: "2️⃣5️⃣", text: "خمسة وعشرون" }, { icon: "2️⃣6️⃣", text: "ستة وعشرون" }, { icon: "2️⃣7️⃣", text: "سبعة وعشرون" },
+      { icon: "2️⃣8️⃣", text: "ثمانية وعشرون" }, { icon: "2️⃣9️⃣", text: "تسعة وعشرون" }, { icon: "3️⃣0️⃣", text: "ثلاثون" }
     ];
 
     const TRIAGE_PROBLEMS = [
-      {
-        id: "stuttering",
-        title: "تأتأة / اضطراب الطلاقة",
-        tag: "إيقاع وتنفس",
-        emoji: "🌊",
-        desc: "تكرار المقاطع، إطالة الأصوات، أو توقف مفاجئ أثناء الكلام.",
-        goal: "تحسين الطلاقة والتحكم في التنفس",
-        defaultTab: "letters"
-      },
-      {
-        id: "articulation",
-        title: "لدغة / مخارج الحروف",
-        tag: "نطق دقيق",
-        emoji: "🔤",
-        desc: "إبدال أو تشويه بعض الحروف مثل الراء، السين، أو الضاد.",
-        goal: "إتقان مخارج الحروف الـ 28",
-        defaultTab: "letters"
-      },
-      {
-        id: "delay",
-        title: "تأخر النطق واللغة",
-        tag: "بناء المفردات",
-        emoji: "🌱",
-        desc: "قلة الكلمات أو صعوبة تركيب جمل مناسبة للعمر.",
-        goal: "توسيع الحصيلة اللغوية والتسمية",
-        defaultTab: "numbers"
-      },
-      {
-        id: "aac_need",
-        title: "صعوبة تواصل شديدة",
-        tag: "AAC فوري",
-        emoji: "🗣️",
-        desc: "الاعتماد على البطاقات الصوتية للتعبير عن الاحتياجات اليومية.",
-        goal: "التواصل الوظيفي السريع بالبطاقات",
-        defaultTab: "aac"
-      },
-      {
-        id: "aphasia",
-        title: "حبسة / بعد إصابة عصبية",
-        tag: "تأهيل لغوي",
-        emoji: "🧠",
-        desc: "صعوبة في استرجاع الكلمات أو الفهم بعد جلطة أو حادث.",
-        goal: "استعادة الفهم والتسمية التدريجية",
-        defaultTab: "aac"
-      },
-      {
-        id: "voice",
-        title: "اضطراب الصوت والبحة",
-        tag: "صحة الحنجرة",
-        emoji: "🎙️",
-        desc: "بحة مستمرة، إجهاد صوتي، أو تغيّر في طبقة الصوت.",
-        goal: "إراحة الصوت وتسجيل عينات للمتابعة",
-        defaultTab: "recs"
-      }
+      { id: "stuttering", title: "تأتأة / اضطراب الطلاقة", tag: "إيقاع وتنفس", emoji: "🌊", desc: "تكرار المقاطع أو توقف مفاجئ." },
+      { id: "articulation", title: "لدغة / مخارج الحروف", tag: "نطق دقيق", emoji: "🔤", desc: "إبدال أو تشويه بعض الحروف." },
+      { id: "delay", title: "تأخر النطق واللغة", tag: "بناء المفردات", emoji: "🌱", desc: "قلة الكلمات أو صعوبة تركيب جمل." },
+      { id: "aac_need", title: "صعوبة تواصل شديدة", tag: "AAC فوري", emoji: "🗣️", desc: "الاعتماد على البطاقات الصوتية." },
+      { id: "aphasia", title: "حبسة / إصابة عصبية", tag: "تأهيل لغوي", emoji: "🧠", desc: "صعوبة استرجاع الكلمات." },
+      { id: "voice", title: "اضطراب الصوت والبحة", tag: "صحة الحنجرة", emoji: "🎙️", desc: "بحة مستمرة أو إجهاد صوتي." }
     ];
 
-    let authRole = "child";
-    let authMode = "signup";
+    const AAC_MAP = {
+      needs: [
+        { icon: "💧", text: "أريد ماء" }, { icon: "🍽️", text: "أنا جائع" }, { icon: "🚽", text: "أريد الحمام" },
+        { icon: "🛑", text: "توقف" }, { icon: "🆘", text: "ساعدني" }, { icon: "✅", text: "نعم" }, { icon: "❌", text: "لا" }
+      ],
+      emotions: [
+        { icon: "😒", text: "منزعج" }, { icon: "🤩", text: "متحمس" }, { icon: "😳", text: "خجلان" },
+        { icon: "😊", text: "أنا بخير" }, { icon: "😴", text: "أنا متعب" }, { icon: "🤕", text: "يؤلمني" }
+      ],
+      social: [
+        { icon: "🙏", text: "شكراً" }, { icon: "👋", text: "مرحباً" }, { icon: "🙋‍♂️", text: "إلى اللقاء" },
+        { icon: "🙌", text: "شكراً جزيلاً" }, { icon: "🙋", text: "دوري أنا" }, { icon: "🙇", text: "آسف" }
+      ],
+      furniture: [
+        { icon: "🪑", text: "كرسي" }, { icon: "🛏️", text: "سرير" }, { icon: "🚪", text: "نافذة" },
+        { icon: "🪞", text: "مرآة" }, { icon: "💡", text: "مصباح" }
+      ],
+      food: [
+        { icon: "🧀", text: "جبن" }, { icon: "🥤", text: "مشروب غازي" }, { icon: "🍞", text: "خبز" },
+        { icon: "🍎", text: "تفاحة" }, { icon: "🥛", text: "حليب" }
+      ]
+    };
+
+    let selectedProblems = new Set();
+    let selectedGender = "male";
+    let selectedYear = "2018";
+    let selectedRole = "child";
+    let activeCategory = "needs";
+
     let currentUser = null;
-    let currentProfile = null;
     let selectedLetterIndex = 0;
     let mediaRecorder = null;
     let audioChunks = [];
     let recordedBlob = null;
     let recordedMime = "audio/webm";
     let previewUrl = null;
-    let selectedChildId = null;
-    let selectedTriageId = "stuttering";
-    let selectedTriageAge = "طفل";
 
     function buildSplashLetters() {
       const bg = document.getElementById("splashLettersBg");
@@ -656,637 +643,295 @@
       bg.appendChild(frag);
     }
 
-    function initStaticUI() {
-      const grid = document.getElementById("lettersGrid");
-      const evalSelect = document.getElementById("evalLetterSelect");
-      grid.innerHTML = "";
-      evalSelect.innerHTML = "";
+    function toggleMenu() {
+      const menu = document.getElementById("sideMenu");
+      menu.classList.toggle("open");
+    }
 
-      LETTERS.forEach((letter, idx) => {
+    function showSection(id) {
+      ["triageStep1", "triageStep2", "triageStep3", "loginBox", "appDashboard"].forEach(sec => {
+        document.getElementById(sec)?.classList.add("hidden");
+      });
+      document.getElementById(id)?.classList.remove("hidden");
+    }
+
+    function switchNav(tab) {
+      ["main", "letters", "numbers", "aac", "vocab", "recs", "eval"].forEach(t => {
+        document.getElementById("tabContent_" + t)?.classList.toggle("hidden", t !== tab);
+        const menuBtn = document.getElementById("menuNav" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (menuBtn) menuBtn.classList.toggle("active", t === tab);
+      });
+      toggleMenu();
+    }
+
+    function switchCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll(".aac-tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderGrids();
+    }
+
+    function initUI() {
+      const grid = document.getElementById("triageGrid");
+      grid.innerHTML = "";
+      TRIAGE_PROBLEMS.forEach(item => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "letter-btn" + (idx === selectedLetterIndex ? " active" : "");
-        btn.id = "letterBtn_" + idx;
-        btn.textContent = letter;
-        btn.onclick = () => selectLetter(idx);
+        btn.className = "triage-card";
+        btn.innerHTML = `
+          <div class="triage-top"><span class="triage-emoji">${item.emoji}</span><span class="triage-tag">${item.tag}</span></div>
+          <strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.desc)}</small>
+        `;
+        btn.onclick = () => {
+          if (selectedProblems.has(item.id)) selectedProblems.delete(item.id);
+          else selectedProblems.add(item.id);
+          btn.classList.toggle("selected", selectedProblems.has(item.id));
+        };
         grid.appendChild(btn);
-
-        const opt = document.createElement("option");
-        opt.value = String(idx);
-        opt.textContent = letter;
-        evalSelect.appendChild(opt);
       });
 
-      const aacGrid = document.getElementById("aacGrid");
-      aacGrid.innerHTML = "";
-      AAC_CARDS.forEach((card, i) => {
-        const div = document.createElement("div");
-        div.className = "aac-card";
-        div.id = "aacCard_" + i;
-        div.innerHTML = `<span>${card.icon}</span><strong>${card.text}</strong>`;
-        div.onclick = () => speakText(card.text, "aacCard_" + i);
-        aacGrid.appendChild(div);
+      // الحروف
+      const lettersGrid = document.getElementById("lettersGrid");
+      lettersGrid.innerHTML = "";
+      LETTERS.forEach((letter, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "letter-btn" + (i === 0 ? " active" : "");
+        btn.textContent = letter;
+        btn.onclick = () => {
+          selectedLetterIndex = i;
+          document.getElementById("selectedLetterLabel").textContent = letter;
+          document.querySelectorAll("#lettersGrid .letter-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
+        };
+        lettersGrid.appendChild(btn);
       });
 
+      // الأرقام עד 30 مع الصوت
       const numGrid = document.getElementById("numbersGrid");
       if (numGrid) {
         numGrid.innerHTML = "";
-        NUMBER_CARDS.forEach((card, i) => {
+        NUMBER_CARDS.forEach((c, idx) => {
           const div = document.createElement("div");
           div.className = "aac-card";
-          div.id = "numCard_" + i;
-          div.innerHTML = `<span>${card.icon}</span><strong>${card.text}</strong>`;
-          div.onclick = () => speakText(card.text, "numCard_" + i);
+          div.id = "numCard_" + idx;
+          div.innerHTML = `<span>${c.icon}</span><strong>${c.text}</strong>`;
+          div.onclick = () => speakText(c.text, div.id);
           numGrid.appendChild(div);
         });
       }
 
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.getVoices();
-      }
+      renderGrids();
     }
 
-    function setChildTab(tab) {
-      const map = {
-        letters: "childTabLetters",
-        numbers: "childTabNumbers",
-        aac: "childTabAac",
-        recs: "childTabRecs",
-        eval: "childTabEval"
-      };
-      Object.entries(map).forEach(([key, id]) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle("hidden", key !== tab);
-      });
+    function renderGrids() {
+      const aacGrid = document.getElementById("aacGrid");
+      const vocabGrid = document.getElementById("vocabGrid");
 
-      const btns = {
-        letters: "tabLettersBtn",
-        numbers: "tabNumbersBtn",
-        aac: "tabAacBtn",
-        recs: "tabRecsBtn",
-        eval: "tabEvalBtn"
-      };
-      Object.entries(btns).forEach(([key, id]) => {
-        const b = document.getElementById(id);
-        if (!b) return;
-        b.className = (key === tab ? "btn-primary" : "btn-outline") + " btn-sm tab-btn";
-      });
-    }
-
-    function speakText(text, cardId) {
-      const statusEl = document.getElementById("aacStatus");
-      const cardEl = cardId ? document.getElementById(cardId) : null;
-
-      if (!("speechSynthesis" in window)) {
-        if (statusEl) statusEl.textContent = "المتصفح لا يدعم النطق الصوتي: " + text;
-        return;
+      if (aacGrid) {
+        aacGrid.innerHTML = "";
+        ["needs", "emotions", "social"].forEach(cat => {
+          (AAC_MAP[cat] || []).forEach((c, idx) => {
+            const div = document.createElement("div");
+            div.className = "aac-card";
+            div.id = "aac_" + cat + "_" + idx;
+            div.innerHTML = `<span>${c.icon}</span><strong>${c.text}</strong>`;
+            div.onclick = () => speakText(c.text, div.id);
+            aacGrid.appendChild(div);
+          });
+        });
       }
 
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices() || [];
-      const arVoice =
-        voices.find((v) => /ar-DZ/i.test(v.lang)) ||
-        voices.find((v) => /ar-SA/i.test(v.lang)) ||
-        voices.find((v) => /^ar/i.test(v.lang));
-
-      if (arVoice) {
-        utter.voice = arVoice;
-        utter.lang = arVoice.lang;
-      } else {
-        utter.lang = "ar-SA";
+      if (vocabGrid) {
+        vocabGrid.innerHTML = "";
+        ["furniture", "food"].forEach(cat => {
+          (AAC_MAP[cat] || []).forEach((c, idx) => {
+            const div = document.createElement("div");
+            div.className = "aac-card";
+            div.id = "vocab_" + cat + "_" + idx;
+            div.innerHTML = `<span>${c.icon}</span><strong>${c.text}</strong>`;
+            div.onclick = () => speakText(c.text, div.id);
+            vocabGrid.appendChild(div);
+          });
+        });
       }
-      utter.rate = 0.92;
-
-      utter.onstart = () => {
-        if (cardEl) cardEl.classList.add("speaking");
-        if (statusEl) statusEl.textContent = "جاري النطق: " + text;
-      };
-      utter.onend = () => {
-        if (cardEl) cardEl.classList.remove("speaking");
-        if (statusEl) statusEl.textContent = "تم النطق: " + text;
-      };
-      utter.onerror = () => {
-        if (cardEl) cardEl.classList.remove("speaking");
-        if (statusEl) statusEl.textContent = "لا يوجد صوت عربي مثبت في هذا الجهاز (" + text + ")";
-      };
-
-      window.speechSynthesis.speak(utter);
-    }
-
-    function selectLetter(idx) {
-      selectedLetterIndex = idx;
-      document.getElementById("selectedLetterLabel").textContent = LETTERS[idx];
-      LETTERS.forEach((_, i) => {
-        const el = document.getElementById("letterBtn_" + i);
-        if (el) el.classList.toggle("active", i === idx);
-      });
     }
 
     function setRole(role) {
-      authRole = role;
-      document.getElementById("roleChildBtn").classList.toggle("active", role === "child");
-      document.getElementById("roleSpecBtn").classList.toggle("active", role === "specialist");
-      document.getElementById("childFields").classList.toggle("hidden", role !== "child");
-      document.getElementById("specFields").classList.toggle("hidden", role !== "specialist");
+      selectedRole = role;
+      document.querySelectorAll("#roleSelector .btn-outline").forEach(b => b.classList.remove("active"));
+      document.getElementById("role" + role.charAt(0).toUpperCase() + role.slice(1) + "Btn")?.classList.add("active");
     }
 
-    function setAuthMode(mode) {
-      authMode = mode;
-      const isSignup = mode === "signup";
-      document.getElementById("signupFields").classList.toggle("hidden", !isSignup);
-      document.getElementById("submitAuthBtn").textContent = isSignup ? "إنشاء الحساب" : "دخول";
-      document.getElementById("modeSignupBtn").className = isSignup ? "btn-primary" : "btn-outline";
-      document.getElementById("modeLoginBtn").className = !isSignup ? "btn-primary" : "btn-outline";
-      document.getElementById("authMsg").textContent = "";
+    function goToTriageStep2() {
+      if (selectedProblems.size === 0) {
+        alert("يرجى اختيار مشكلة واحدة على الأقل للمتابعة.");
+        return;
+      }
+      showSection("triageStep2");
     }
 
-    function setAuthMessage(msg) {
-      document.getElementById("authMsg").textContent = msg || "";
+    function goToTriageStep3() {
+      selectedGender = document.getElementById("triageGender").value;
+      selectedYear = document.getElementById("triageYear").value;
+      showSection("triageStep3");
     }
 
-    async function submitAuth() {
+    async function submitFullRegistration() {
+      const fullName = document.getElementById("authFullName").value.trim();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+
+      if (!fullName || !email || !password) {
+        document.getElementById("authMsg").textContent = "يرجى ملء جميع الحقول المطلوبة.";
+        return;
+      }
+
+      const diagnosisText = Array.from(selectedProblems).map(id => {
+        const found = TRIAGE_PROBLEMS.find(p => p.id === id);
+        return found ? found.title : id;
+      }).join("، ");
+
+      const profileMeta = {
+        role: selectedRole,
+        full_name: fullName,
+        gender: selectedGender,
+        birth_year: Number(selectedYear) || 2018,
+        diagnosis: diagnosisText
+      };
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: profileMeta }
+      });
+
+      if (error) {
+        document.getElementById("authMsg").textContent = error.message;
+        return;
+      }
+
+      if (data?.user) {
+        await sb.from("profiles").upsert({ id: data.user.id, ...profileMeta });
+      }
+
+      currentUser = data?.user;
+      showSection("appDashboard");
+      switchNav('letters');
+    }
+
+    async function loginDirect() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      if (!email || !password) return;
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById("loginMsg").textContent = error.message;
+        return;
+      }
+
+      currentUser = data?.user;
+      showSection("appDashboard");
+      switchNav('main');
+    }
+async function signOutApp() {
       try {
-        setAuthMessage("");
-        const email = document.getElementById("emailInput").value.trim();
-        const password = document.getElementById("passwordInput").value;
-        if (!email || !password) {
-          setAuthMessage("أدخل البريد الإلكتروني وكلمة المرور.");
-          return;
-        }
-
-        if (authMode === "login") {
-          const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) return setAuthMessage(error.message);
-          await afterAuth(data.user);
-          return;
-        }
-
-        const fullName = authRole === "specialist"
-          ? (document.getElementById("specName").value.trim() || "أخصائي")
-          : (document.getElementById("childName").value.trim() || "طفل");
-
-        const profileMeta = {
-          role: authRole,
-          full_name: fullName,
-          age: authRole === "child" ? Number(document.getElementById("childAge").value || 0) || null : null,
-          diagnosis: authRole === "child" ? document.getElementById("childDiag").value.trim() : null,
-          goal: authRole === "child" ? document.getElementById("childGoal").value.trim() : null
-        };
-
-        const { data, error } = await sb.auth.signUp({
-          email,
-          password,
-          options: { data: profileMeta }
-        });
-        if (error) return setAuthMessage(error.message);
-
-        if (data?.user) {
-          await sb.from("profiles").upsert({ id: data.user.id, ...profileMeta });
-        }
-
-        if (!data?.session) {
-          setAuthMessage("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجل الدخول.");
-          return;
-        }
-
-        await afterAuth(data.user);
-      } catch (err) {
-        setAuthMessage(err?.message || "حدث خطأ أثناء المصادقة.");
-      }
+        await sb.auth.signOut();
+      } catch (err) {}
+      currentUser = null;
+      document.getElementById("sideMenu").classList.remove("open");
+      showSection("triageStep1");
     }
 
-    async function afterAuth(user) {
-      if (!user) return;
-      currentUser = user;
-      localStorage.setItem("notqi_logged_in", "true");
-
-      let { data: profile } = await sb
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (!profile) {
-        const meta = user.user_metadata || {};
-        const fallback = {
-          id: user.id,
-          role: meta.role || "child",
-          full_name: meta.full_name || "مستخدم",
-          age: meta.age || null,
-          diagnosis: meta.diagnosis || null,
-          goal: meta.goal || null
-        };
-        await sb.from("profiles").upsert(fallback);
-        profile = fallback;
-      }
-
-      currentProfile = profile;
-      document.getElementById("authSection").classList.add("hidden");
-      document.getElementById("logoutBtn").classList.remove("hidden");
-
-      const badge = document.getElementById("roleBadge");
-      badge.classList.remove("hidden");
-
-      if (profile.role === "specialist") {
-        badge.textContent = "🩺 أخصائي: " + (profile.full_name || "");
-        document.getElementById("childSection").classList.add("hidden");
-        document.getElementById("triageSection")?.classList.add("hidden");
-        document.getElementById("specialistSection").classList.remove("hidden");
-        await loadSpecialistDashboard();
-      } else {
-        badge.textContent = "👶 " + (profile.full_name || "طفل");
-        document.getElementById("specialistSection").classList.add("hidden");
-        await loadChildEvaluations(user.id);
-        await loadChildRecordings(user.id);
-
-        const triageDone = localStorage.getItem("notqi_triage_done");
-        if (!triageDone) {
-          openTriageSection();
-        } else {
-          document.getElementById("triageSection")?.classList.add("hidden");
-          document.getElementById("childSection").classList.remove("hidden");
-          setChildTab("letters");
-        }
-      }
+    function speakText(text, cardId) {
+      const cardEl = document.getElementById(cardId);
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices() || [];
+      const arVoice = voices.find(v => /ar-DZ|ar-SA|^ar/i.test(v.lang));
+      utter.voice = arVoice;
+      utter.lang = arVoice ? arVoice.lang : "ar-SA";
+      utter.rate = 0.92;
+      utter.onstart = () => cardEl?.classList.add("speaking");
+      utter.onend = () => cardEl?.classList.remove("speaking");
+      utter.onerror = () => cardEl?.classList.remove("speaking");
+      window.speechSynthesis.speak(utter);
     }
 
     async function toggleRecording() {
       const recBtn = document.getElementById("recBtn");
       const statusEl = document.getElementById("recStatus");
-
       if (mediaRecorder && mediaRecorder.state === "recording") {
         mediaRecorder.stop();
         recBtn.textContent = "🎙️ سجّل صوتك";
         return;
       }
-
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
         recordedMime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
         mediaRecorder = new MediaRecorder(stream, { mimeType: recordedMime });
-
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) audioChunks.push(e.data);
-        };
-
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
         mediaRecorder.onstop = () => {
-          stream.getTracks().forEach((t) => t.stop());
+          stream.getTracks().forEach(t => t.stop());
           recordedBlob = new Blob(audioChunks, { type: recordedMime });
           if (previewUrl) URL.revokeObjectURL(previewUrl);
           previewUrl = URL.createObjectURL(recordedBlob);
           document.getElementById("playPreviewBtn").disabled = false;
           document.getElementById("uploadBtn").disabled = false;
-          statusEl.textContent = "تم التسجيل، يمكنك الاستماع أو الحفظ.";
+          statusEl.textContent = "جاهز للاستماع أو الحفظ.";
         };
-
         mediaRecorder.start();
         recBtn.textContent = "⏹️ إيقاف التسجيل";
         statusEl.textContent = "جاري التسجيل...";
-      } catch (err) {
-        statusEl.textContent = "تعذر الوصول إلى الميكروفون.";
-      }
+      } catch (err) { statusEl.textContent = "تعذر الوصول للميكروفون."; }
     }
 
-    function playPreview() {
-      if (!previewUrl) return;
-      new Audio(previewUrl).play();
-    }
+    function playPreview() { if (previewUrl) new Audio(previewUrl).play(); }
 
     async function uploadRecording() {
       if (!recordedBlob || !currentUser) return;
-      const statusEl = document.getElementById("recStatus");
-      const letter = LETTERS[selectedLetterIndex];
       const ext = recordedMime.includes("mp4") ? "m4a" : "webm";
       const filePath = `${currentUser.id}/${Date.now()}_${selectedLetterIndex}.${ext}`;
-
-      statusEl.textContent = "جاري رفع التسجيل...";
-      const { error: upErr } = await sb.storage.from(AUDIO_BUCKET).upload(filePath, recordedBlob, {
-        contentType: recordedMime
-      });
-      if (upErr) {
-        statusEl.textContent = "فشل الرفع: " + upErr.message;
-        return;
-      }
-
-      const { error: dbErr } = await sb.from("recordings").insert({
-        child_id: currentUser.id,
-        letter,
-        storage_path: filePath
-      });
-      if (dbErr) {
-        statusEl.textContent = "تعذر حفظ البيانات: " + dbErr.message;
-        return;
-      }
-
+      await sb.storage.from(AUDIO_BUCKET).upload(filePath, recordedBlob, { contentType: recordedMime });
+      await sb.from("recordings").insert({ child_id: currentUser.id, letter: LETTERS[selectedLetterIndex], storage_path: filePath });
       recordedBlob = null;
       document.getElementById("uploadBtn").disabled = true;
-      statusEl.textContent = "تم حفظ التسجيل بنجاح ✅";
-      await loadChildRecordings(currentUser.id);
-    }
-
-    async function deleteRecording(id, filePath) {
-      if (filePath) await sb.storage.from(AUDIO_BUCKET).remove([filePath]);
-      await sb.from("recordings").delete().eq("id", id);
-      if (currentUser) await loadChildRecordings(currentUser.id);
-    }
-
-    async function getSignedAudioUrl(filePath) {
-      if (!filePath) return "";
-      const { data } = await sb.storage.from(AUDIO_BUCKET).createSignedUrl(filePath, 300);
-      return data?.signedUrl || "";
-    }
-
-    async function loadChildEvaluations(childId) {
-      const { data } = await sb
-        .from("evaluations")
-        .select("*")
-        .eq("child_id", childId)
-        .order("created_at", { ascending: false });
-
-      const evals = data || [];
-      const masteredSet = new Set(evals.filter((e) => e.status === "mastered").map((e) => e.letter));
-
-      LETTERS.forEach((ltr, idx) => {
-        const btn = document.getElementById("letterBtn_" + idx);
-        if (btn) btn.classList.toggle("mastered", masteredSet.has(ltr));
-      });
-
-      const pct = Math.round((masteredSet.size / LETTERS.length) * 100);
-      document.getElementById("progressText").textContent = `نسبة الإتقان: ${pct}% (${masteredSet.size}/${LETTERS.length})`;
-      document.getElementById("progressBar").style.width = pct + "%";
-
-      const box = document.getElementById("childEvaluationsBox");
-      if (!evals.length) {
-        box.textContent = "لم يضف الأخصائي تقييماً بعد.";
-        return;
-      }
-
-      box.innerHTML = evals.map((e) => {
-        const label = e.status === "mastered" ? "متقن" : e.status === "improving" ? "تحسّن" : "يحتاج إعادة";
-        const cls = e.status === "mastered" ? "b-ok" : e.status === "improving" ? "b-warn" : "b-bad";
-        return `<div class="rec-item">
-          <strong>حرف ${escapeHtml(e.letter)}</strong> <span class="badge ${cls}">${label}</span>
-          <div style="color:var(--muted); margin-top:4px;">${escapeHtml(e.note || "")}</div>
-        </div>`;
-      }).join("");
-    }
-
-    async function loadChildRecordings(childId) {
-      const { data } = await sb
-        .from("recordings")
-        .select("*")
-        .eq("child_id", childId)
-        .order("created_at", { ascending: false });
-
-      const list = document.getElementById("childRecordingsList");
-      const recs = data || [];
-      if (!recs.length) {
-        list.innerHTML = `<p style="color:var(--muted);">لا توجد تسجيلات بعد.</p>`;
-        return;
-      }
-
-      const items = await Promise.all(recs.map(async (r) => {
-        const filePath = r.storage_path || r.audio_path || "";
-        const url = await getSignedAudioUrl(filePath);
-        return `<div class="rec-item">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div>
-              <strong>حرف ${escapeHtml(r.letter)}</strong> —
-              <small style="color:var(--muted);">${new Date(r.created_at).toLocaleString("ar-DZ")}</small>
-            </div>
-            <button type="button" class="btn-danger btn-sm del-rec-btn" data-id="${escapeHtml(r.id)}" data-path="${escapeHtml(filePath)}">🗑️ حذف</button>
-          </div>
-          ${url ? `<audio controls src="${url}" style="width:100%; margin-top:8px;"></audio>` : ""}
-        </div>`;
-      }));
-      list.innerHTML = items.join("");
-
-      list.querySelectorAll(".del-rec-btn").forEach((btn) => {
-        btn.onclick = () => deleteRecording(btn.dataset.id, btn.dataset.path);
-      });
-    }
-
-    async function loadSpecialistDashboard() {
-      const { data, error } = await sb
-        .from("profiles")
-        .select("*")
-        .eq("role", "child")
-        .order("created_at", { ascending: false });
-
-      const container = document.getElementById("childrenList");
-      if (error) {
-        container.innerHTML = `<p class="error-text">${escapeHtml(error.message)}</p>`;
-        return;
-      }
-
-      const children = data || [];
-      if (!children.length) {
-        container.innerHTML = `<p style="color:var(--muted);">لا يوجد أطفال مسجلون بعد.</p>`;
-        return;
-      }
-
-      container.innerHTML = children.map((ch) => `
-        <div class="child-row" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <div>
-            <strong>${escapeHtml(ch.full_name || "طفل")}</strong>
-            <div style="color:var(--muted); font-size:0.88rem;">
-              العمر: ${ch.age || "-"} | التشخيص: ${escapeHtml(ch.diagnosis || "-")}
-            </div>
-          </div>
-          <button type="button" class="btn-outline btn-sm" onclick="openChildDetail('${ch.id}')">فتح الملف</button>
-        </div>
-      `).join("");
-    }
-
-    async function openChildDetail(childId) {
-      selectedChildId = childId;
-      document.getElementById("evalMsg").textContent = "";
-      document.getElementById("specialistDetailCard").classList.remove("hidden");
-
-      const { data: child } = await sb.from("profiles").select("*").eq("id", childId).single();
-      if (child) {
-        document.getElementById("detailChildTitle").textContent = "ملف الطفل: " + (child.full_name || "");
-        document.getElementById("detailChildMeta").textContent =
-          `العمر: ${child.age || "-"} • التشخيص: ${child.diagnosis || "-"} • الهدف: ${child.goal || "-"}`;
-      }
-
-      const { data: recs } = await sb
-        .from("recordings")
-        .select("*")
-        .eq("child_id", childId)
-        .order("created_at", { ascending: false });
-
-      const recBox = document.getElementById("specialistRecordingsList");
-      if (!recs || !recs.length) {
-        recBox.innerHTML = `<p style="color:var(--muted);">لا توجد تسجيلات صوتية لهذا الطفل.</p>`;
-        return;
-      }
-
-      const html = await Promise.all(recs.map(async (r) => {
-        const filePath = r.storage_path || r.audio_path || "";
-        const url = await getSignedAudioUrl(filePath);
-        return `<div class="rec-item">
-          <strong>حرف ${escapeHtml(r.letter)}</strong> — <small style="color:var(--muted);">${new Date(r.created_at).toLocaleString("ar-DZ")}</small>
-          ${url ? `<audio controls src="${url}" style="width:100%; margin-top:8px;"></audio>` : ""}
-        </div>`;
-      }));
-      recBox.innerHTML = html.join("");
-    }
-
-    async function saveEvaluation() {
-      if (!selectedChildId || !currentUser) return;
-      const letterIdx = Number(document.getElementById("evalLetterSelect").value);
-      const status = document.getElementById("evalStatusSelect").value;
-      const note = document.getElementById("evalNoteInput").value.trim();
-
-      const { error } = await sb.from("evaluations").insert({
-        child_id: selectedChildId,
-        specialist_id: currentUser.id,
-        letter: LETTERS[letterIdx],
-        status,
-        note
-      });
-
-      const msgEl = document.getElementById("evalMsg");
-      if (error) {
-        msgEl.className = "error-text";
-        msgEl.textContent = error.message;
-      } else {
-        msgEl.className = "ok-text";
-        msgEl.textContent = "تم حفظ التقييم بنجاح ✅";
-        document.getElementById("evalNoteInput").value = "";
-      }
-    }
-
-    function renderTriageUI() {
-      const grid = document.getElementById("triageGrid");
-      if (!grid) return;
-      grid.innerHTML = "";
-
-      TRIAGE_PROBLEMS.forEach((item) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "triage-card" + (item.id === selectedTriageId ? " selected" : "");
-        btn.innerHTML = `
-          <div class="triage-top">
-            <span class="triage-emoji">${item.emoji}</span>
-            <span class="triage-tag">${escapeHtml(item.tag)}</span>
-          </div>
-          <strong>${escapeHtml(item.title)}</strong>
-          <small>${escapeHtml(item.desc)}</small>
-        `;
-        btn.onclick = () => {
-          selectedTriageId = item.id;
-          renderTriageUI();
-        };
-        grid.appendChild(btn);
-      });
-    }
-
-    function setTriageAge(age) {
-      selectedTriageAge = age;
-      document.querySelectorAll("#ageGroupRow .seg-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.age === age);
-      });
-    }
-
-    function openTriageSection() {
-      document.getElementById("authSection")?.classList.add("hidden");
-      document.getElementById("childSection")?.classList.add("hidden");
-      document.getElementById("specialistSection")?.classList.add("hidden");
-      renderTriageUI();
-      document.getElementById("triageSection")?.classList.remove("hidden");
-    }
-
-    function skipTriage() {
-      localStorage.setItem("notqi_triage_done", "skipped");
-      document.getElementById("triageSection")?.classList.add("hidden");
-      document.getElementById("childSection")?.classList.remove("hidden");
-      setChildTab("letters");
-    }
-
-    async function confirmTriage() {
-      const chosen = TRIAGE_PROBLEMS.find((p) => p.id === selectedTriageId) || TRIAGE_PROBLEMS[0];
-      const extraNote = document.getElementById("triageNoteInput")?.value.trim() || "";
-      const diagnosisText = extraNote ? `${chosen.title} — ${extraNote}` : chosen.title;
-
-      const payload = {
-        problemId: chosen.id,
-        title: chosen.title,
-        ageGroup: selectedTriageAge,
-        goal: chosen.goal,
-        note: extraNote
-      };
-      localStorage.setItem("notqi_triage_profile", JSON.stringify(payload));
-      localStorage.setItem("notqi_triage_done", "true");
-
-      if (currentUser) {
-        await sb.from("profiles").update({
-          diagnosis: diagnosisText,
-          goal: chosen.goal
-        }).eq("id", currentUser.id);
-      }
-
-      document.getElementById("triageSection")?.classList.add("hidden");
-      document.getElementById("childSection")?.classList.remove("hidden");
-      setChildTab(chosen.defaultTab || "letters");
-    }
-
-    async function signOutApp() {
-      try {
-        if (typeof sb !== "undefined" && sb?.auth) {
-          await sb.auth.signOut();
-        }
-      } catch (err) {
-        console.warn("Sign out error:", err);
-      } finally {
-        currentUser = null;
-        currentProfile = null;
-        localStorage.removeItem("notqi_logged_in");
-
-        document.getElementById("childSection")?.classList.add("hidden");
-        document.getElementById("specialistSection")?.classList.add("hidden");
-        document.getElementById("triageSection")?.classList.add("hidden");
-        document.getElementById("logoutBtn")?.classList.add("hidden");
-        document.getElementById("roleBadge")?.classList.add("hidden");
-        document.getElementById("authSection")?.classList.remove("hidden");
-      }
+      document.getElementById("recStatus").textContent = "تم الحفظ بنجاح ✅";
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&", "<": "&lt;", ">": "&gt;", '"': """, "'": "'" }[m]));
     }
 
     buildSplashLetters();
-    initStaticUI();
+    initUI();
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.json").catch(() => {});
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      const splash = document.getElementById("splash-screen");
+    window.addEventListener("DOMContentLoaded", async () => {
+      buildSplashLetters();
+
       setTimeout(async () => {
+        const splash = document.getElementById("splash-screen");
         if (splash) splash.classList.add("hide");
 
         const { data } = await sb.auth.getSession();
-        const session = data?.session;
-
-        if (session?.user) {
-          await afterAuth(session.user);
+        if (data?.session?.user) {
+          currentUser = data.session.user;
+          showSection("appDashboard");
+          switchNav('main');
         } else {
-          localStorage.removeItem("notqi_logged_in");
-          document.getElementById("authSection").classList.remove("hidden");
+          showSection("triageStep1");
         }
 
         setTimeout(() => {
           if (splash) splash.style.display = "none";
-        }, 350);
-      }, 2000);
+        }, 400);
+      }, 1800);
     });
   </script>
 </body>
