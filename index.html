@@ -198,14 +198,8 @@
       animation: notqiSpinStop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     @keyframes notqiSpinStop {
-      0% {
-        transform: rotate(-240deg) scale(0.72);
-        opacity: 0.25;
-      }
-      100% {
-        transform: rotate(0deg) scale(1);
-        opacity: 1;
-      }
+      0% { transform: rotate(-240deg) scale(0.72); opacity: 0.25; }
+      100% { transform: rotate(0deg) scale(1); opacity: 1; }
     }
     .splash-title {
       margin: 0;
@@ -214,23 +208,35 @@
       font-weight: 800;
       letter-spacing: 0.5px;
     }
-    #splash-screen.hide {
-      opacity: 0;
-      pointer-events: none;
-    }
+    #splash-screen.hide { opacity: 0; pointer-events: none; }
 
-    .triage-wrap { max-width: 780px; margin: 22px auto; }
-    .triage-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    /* شاشة الفرز العصرية بعد الـ Splash */
+    .triage-wrap {
+      max-width: 820px;
+      margin: 18px auto;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7FBFA 100%);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 34px rgba(27, 46, 48, 0.08);
+    }
+    .triage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
     .triage-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 12px;
-      margin: 14px 0 18px;
+      margin: 16px 0 18px;
     }
     .triage-card {
       position: relative;
       text-align: right;
-      background: linear-gradient(180deg, #FFFFFF 0%, #F7FBFA 100%);
+      background: #FFFFFF;
       border: 1.5px solid var(--border);
       border-radius: 16px;
       padding: 15px;
@@ -245,20 +251,20 @@
     .triage-card.selected {
       border-color: var(--primary);
       background: linear-gradient(180deg, #E6F2F2 0%, #D9ECEC 100%);
-      box-shadow: 0 0 0 2px rgba(47, 111, 115, 0.2);
+      box-shadow: 0 0 0 2px rgba(47, 111, 115, 0.22);
     }
     .triage-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .triage-emoji { font-size: 1.65rem; }
     .triage-tag {
       font-size: 0.74rem;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: #fff;
-      color: var(--primary);
+      background: var(--accent);
+      color: var(--primary-dark);
       border: 1px solid var(--border);
     }
-    .triage-card strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+    .triage-card strong { display: block; font-size: 1rem; margin-bottom: 4px; color: var(--text); }
     .triage-card small { display: block; color: var(--muted); line-height: 1.45; }
 
     .seg-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -266,7 +272,7 @@
       background: #fff;
       color: var(--text);
       border: 1.5px solid var(--border);
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: 999px;
       font-size: 0.88rem;
     }
@@ -297,7 +303,7 @@
   </header>
 
   <main class="container">
-    <!-- شاشة الفرز -->
+    <!-- شاشة الفرز العصرية بعد الـ Splash -->
     <section id="triageSection" class="card triage-wrap hidden">
       <div class="triage-header">
         <div>
@@ -567,6 +573,63 @@
       { icon: "🔆", text: "الضوء قوي" }
     ];
 
+    const TRIAGE_PROBLEMS = [
+      {
+        id: "stuttering",
+        title: "تأتأة / اضطراب الطلاقة",
+        tag: "إيقاع وتنفس",
+        emoji: "🌊",
+        desc: "تكرار المقاطع، إطالة الأصوات، أو توقف مفاجئ أثناء الكلام.",
+        goal: "تحسين الطلاقة والتحكم في التنفس",
+        defaultTab: "letters"
+      },
+      {
+        id: "articulation",
+        title: "لدغة / مخارج الحروف",
+        tag: "نطق دقيق",
+        emoji: "🔤",
+        desc: "إبدال أو تشويه بعض الحروف مثل الراء، السين، أو الضاد.",
+        goal: "إتقان مخارج الحروف الـ 28",
+        defaultTab: "letters"
+      },
+      {
+        id: "delay",
+        title: "تأخر النطق واللغة",
+        tag: "بناء المفردات",
+        emoji: "🌱",
+        desc: "قلة الكلمات أو صعوبة تركيب جمل مناسبة للعمر.",
+        goal: "توسيع الحصيلة اللغوية والتسمية",
+        defaultTab: "numbers"
+      },
+      {
+        id: "aac_need",
+        title: "صعوبة تواصل شديدة",
+        tag: "AAC فوري",
+        emoji: "🗣️",
+        desc: "الاعتماد على البطاقات الصوتية للتعبير عن الاحتياجات اليومية.",
+        goal: "التواصل الوظيفي السريع بالبطاقات",
+        defaultTab: "aac"
+      },
+      {
+        id: "aphasia",
+        title: "حبسة / بعد إصابة عصبية",
+        tag: "تأهيل لغوي",
+        emoji: "🧠",
+        desc: "صعوبة في استرجاع الكلمات أو الفهم بعد جلطة أو حادث.",
+        goal: "استعادة الفهم والتسمية التدريجية",
+        defaultTab: "aac"
+      },
+      {
+        id: "voice",
+        title: "اضطراب الصوت والبحة",
+        tag: "صحة الحنجرة",
+        emoji: "🎙️",
+        desc: "بحة مستمرة، إجهاد صوتي، أو تغيّر في طبقة الصوت.",
+        goal: "إراحة الصوت وتسجيل عينات للمتابعة",
+        defaultTab: "recs"
+      }
+    ];
+
     let authRole = "child";
     let authMode = "signup";
     let currentUser = null;
@@ -578,6 +641,8 @@
     let recordedMime = "audio/webm";
     let previewUrl = null;
     let selectedChildId = null;
+    let selectedTriageId = "stuttering";
+    let selectedTriageAge = "طفل";
 
     function buildSplashLetters() {
       const bg = document.getElementById("splashLettersBg");
@@ -777,10 +842,7 @@
         if (error) return setAuthMessage(error.message);
 
         if (data?.user) {
-          await sb.from("profiles").upsert({
-            id: data.user.id,
-            ...profileMeta
-          });
+          await sb.from("profiles").upsert({ id: data.user.id, ...profileMeta });
         }
 
         if (!data?.session) {
@@ -820,7 +882,6 @@
       }
 
       currentProfile = profile;
-
       document.getElementById("authSection").classList.add("hidden");
       document.getElementById("logoutBtn").classList.remove("hidden");
 
@@ -890,8 +951,7 @@
 
     function playPreview() {
       if (!previewUrl) return;
-      const audio = new Audio(previewUrl);
-      audio.play();
+      new Audio(previewUrl).play();
     }
 
     async function uploadRecording() {
@@ -927,9 +987,7 @@
     }
 
     async function deleteRecording(id, filePath) {
-      if (filePath) {
-        await sb.storage.from(AUDIO_BUCKET).remove([filePath]);
-      }
+      if (filePath) await sb.storage.from(AUDIO_BUCKET).remove([filePath]);
       await sb.from("recordings").delete().eq("id", id);
       if (currentUser) await loadChildRecordings(currentUser.id);
     }
@@ -948,9 +1006,7 @@
         .order("created_at", { ascending: false });
 
       const evals = data || [];
-      const masteredSet = new Set(
-        evals.filter((e) => e.status === "mastered").map((e) => e.letter)
-      );
+      const masteredSet = new Set(evals.filter((e) => e.status === "mastered").map((e) => e.letter));
 
       LETTERS.forEach((ltr, idx) => {
         const btn = document.getElementById("letterBtn_" + idx);
@@ -958,8 +1014,7 @@
       });
 
       const pct = Math.round((masteredSet.size / LETTERS.length) * 100);
-      document.getElementById("progressText").textContent =
-        `نسبة الإتقان: ${pct}% (${masteredSet.size}/${LETTERS.length})`;
+      document.getElementById("progressText").textContent = `نسبة الإتقان: ${pct}% (${masteredSet.size}/${LETTERS.length})`;
       document.getElementById("progressBar").style.width = pct + "%";
 
       const box = document.getElementById("childEvaluationsBox");
@@ -1104,66 +1159,6 @@
         document.getElementById("evalNoteInput").value = "";
       }
     }
-
-    const TRIAGE_PROBLEMS = [
-      {
-        id: "stuttering",
-        title: "تأتأة / اضطراب الطلاقة",
-        tag: "إيقاع وتنفس",
-        emoji: "🌊",
-        desc: "تكرار المقاطع، إطالة الأصوات، أو توقف مفاجئ أثناء الكلام.",
-        goal: "تحسين الطلاقة والتحكم في التنفس",
-        defaultTab: "letters"
-      },
-      {
-        id: "articulation",
-        title: "لدغة / مخارج الحروف",
-        tag: "نطق دقيق",
-        emoji: "🔤",
-        desc: "إبدال أو تشويه بعض الحروف مثل الراء، السين، أو الضاد.",
-        goal: "إتقان مخارج الحروف الـ 28",
-        defaultTab: "letters"
-      },
-      {
-        id: "delay",
-        title: "تأخر النطق واللغة",
-        tag: "بناء المفردات",
-        emoji: "🌱",
-        desc: "قلة الكلمات أو صعوبة تركيب جمل مناسبة للعمر.",
-        goal: "توسيع الحصيلة اللغوية والتسمية",
-        defaultTab: "numbers"
-      },
-      {
-        id: "aac_need",
-        title: "صعوبة تواصل شديدة",
-        tag: "AAC فوري",
-        emoji: "🗣️",
-        desc: "الاعتماد على البطاقات الصوتية للتعبير عن الاحتياجات اليومية.",
-        goal: "التواصل الوظيفي السريع بالبطاقات",
-        defaultTab: "aac"
-      },
-      {
-        id: "aphasia",
-        title: "حبسة / بعد إصابة عصبية",
-        tag: "تأهيل لغوي",
-        emoji: "🧠",
-        desc: "صعوبة في استرجاع الكلمات أو الفهم بعد جلطة أو حادث.",
-        goal: "استعادة الفهم والتسمية التدريجية",
-        defaultTab: "aac"
-      },
-      {
-        id: "voice",
-        title: "اضطراب الصوت والبحة",
-        tag: "صحة الحنجرة",
-        emoji: "🎙️",
-        desc: "بحة مستمرة، إجهاد صوتي، أو تغيّر في طبقة الصوت.",
-        goal: "إراحة الصوت وتسجيل عينات للمتابعة",
-        defaultTab: "recs"
-      }
-    ];
-
-    let selectedTriageId = "stuttering";
-    let selectedTriageAge = "طفل";
 
     function renderTriageUI() {
       const grid = document.getElementById("triageGrid");
