@@ -163,13 +163,14 @@
     .aac-card.speaking { outline: 2.5px solid var(--primary); background: #d4ecec; }
     .aac-card span { display: block; font-size: 1.7rem; margin-bottom: 4px; }
     .aac-card img {
-       width: 68px;
-       height: 68px;
-       object-fit: containt;
-       display: block;
-       margin: 0 auto 6px;
-       border-radius: 10px;
- 
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 6px;
+      border-radius: 10px;
+    }
+
     .rec-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
     .rec-item {
       border: 1px solid var(--border);
@@ -476,25 +477,6 @@
       </div>
 
       <div class="card hidden" id="tabContent_recs">
-        <h3 style="margin-top:0;">بطاقات التواصل AAC</h3>
-        <div class="aac-tabs">
-          <button type="button" class="aac-tab-btn active" onclick="renderAacCategory('needs', this)">الاحتياجات</button>
-          <button type="button" class="aac-tab-btn" onclick="renderAacCategory('emotions', this)">المشاعر</button>
-          <button type="button" class="aac-tab-btn" onclick="renderAacCategory('social', this)">التفاعل الاجتماعي</button>
-        </div>
-        <div id="aacGrid" class="aac-grid"></div>
-      </div>
-
-      <div class="card hidden" id="tabContent_vocab">
-        <h3 style="margin-top:0;">الأثاث المنزلي والمأكولات والمشروبات</h3>
-        <div class="aac-tabs">
-          <button type="button" class="aac-tab-btn active" onclick="renderVocabCategory('furniture', this)">أثاث منزلي</button>
-          <button type="button" class="aac-tab-btn" onclick="renderVocabCategory('food', this)">مأكولات ومشروبات</button>
-        </div>
-        <div id="vocabGrid" class="aac-grid"></div>
-      </div>
-
-      <div class="card hidden" id="tabContent_recs">
         <h3 style="margin-top:0;">التسجيل الصوتي</h3>
         <div class="rec-controls">
           <button type="button" class="btn-primary btn-sm" style="width:auto;" id="recBtn" onclick="toggleRecording()">🎙️ سجّل صوتك</button>
@@ -549,24 +531,42 @@
 
     const AAC_MAP = {
       needs: [
-        {img: "./assets/water.png", icon: "💧", text: "أريد ماء" }, {img: "./assets/hungry.png" icon: "🍽️", text: "أنا جائع" }, {img: "./assets/toilet.png" icon: "🚽", text: "أريد الحمام" },
-        {img: "./assets/stop.png" icon: "🛑", text: "توقف" }, {img: "./assets/help.png" icon: "🆘", text: "ساعدني" }, {img: "./assets/yes.png" icon: "✅", text: "نعم" }, {img: "./assets/no.png" icon: "❌", text: "لا" }
+        { img: "./assets/water.png", icon: "💧", text: "أريد ماء" },
+        { img: "./assets/hungry.png", icon: "🍽️", text: "أنا جائع" },
+        { img: "./assets/toilet.png", icon: "🚽", text: "أريد الحمام" },
+        { img: "./assets/stop.png", icon: "🛑", text: "توقف" },
+        { img: "./assets/help.png", icon: "🆘", text: "ساعدني" },
+        { img: "./assets/yes.png", icon: "✅", text: "نعم" },
+        { img: "./assets/no.png", icon: "❌", text: "لا" }
       ],
       emotions: [
-        {img: "./assets/water.png" icon: "😒", text: "منزعج" }, {img: "./assets/water.png" icon: "🤩", text: "متحمس" }, {img: "./assets/water.png" icon: "😳", text: "خجلان" },
-        { icon: "😊", text: "أنا بخير" }, { icon: "😴", text: "أنا متعب" }, { icon: "🤕", text: "يؤلمني" }
+        { img: "./assets/annoyed.png", icon: "😒", text: "منزعج" },
+        { img: "./assets/excited.png", icon: "🤩", text: "متحمس" },
+        { img: "./assets/shy.png", icon: "😳", text: "خجلان" },
+        { img: "./assets/fine.png", icon: "😊", text: "أنا بخير" },
+        { img: "./assets/tired.png", icon: "😴", text: "أنا متعب" },
+        { img: "./assets/hurt.png", icon: "🤕", text: "يؤلمني" }
       ],
       social: [
-        {img: "./assets/water.png" icon: "🙏", text: "شكراً" }, {img: "./assets/water.png" icon: "👋", text: "مرحباً" }, {img: "./assets/water.png" icon: "🙋‍♂️", text: "إلى اللقاء" },
-        { icon: "🙋", text: "دوري أنا" }, { icon: "🙇", text: "آسف" }
+        { img: "./assets/thanks.png", icon: "🙏", text: "شكراً" },
+        { img: "./assets/hello.png", icon: "👋", text: "مرحباً" },
+        { img: "./assets/bye.png", icon: "🙋‍♂️", text: "إلى اللقاء" },
+        { img: "./assets/my-turn.png", icon: "🙋", text: "دوري أنا" },
+        { img: "./assets/sorry.png", icon: "🙇", text: "آسف" }
       ],
       furniture: [
-        {img: "./assets/water.png" icon: "🪑", text: "كرسي" }, {img: "./assets/water.png" icon: "🛏️", text: "سرير" }, {img: "./assets/water.png" icon: "🚪", text: "نافذة" },
-        { icon: "🪞", text: "مرآة" }, { icon: "💡", text: "مصباح" }
+        { img: "./assets/chair.png", icon: "🪑", text: "كرسي" },
+        { img: "./assets/bed.png", icon: "🛏️", text: "سرير" },
+        { img: "./assets/window.png", icon: "🚪", text: "نافذة" },
+        { img: "./assets/mirror.png", icon: "🪞", text: "مرآة" },
+        { img: "./assets/lamp.png", icon: "💡", text: "مصباح" }
       ],
       food: [
-        {img: "./assets/water.png" icon: "🧀", text: "جبن" }, {img: "./assets/water.png" icon: "🥤", text: "مشروب غازي" }, {img: "./assets/water.png" icon: "🍞", text: "خبز" },
-        {img: "./assets/water.png" icon: "🍎", text: "تفاحة" }, {img: "./assets/water.png" icon: "🥛", text: "حليب" }
+        { img: "./assets/cheese.png", icon: "🧀", text: "جبن" },
+        { img: "./assets/soda.png", icon: "🥤", text: "مشروب غازي" },
+        { img: "./assets/bread.png", icon: "🍞", text: "خبز" },
+        { img: "./assets/apple.png", icon: "🍎", text: "تفاحة" },
+        { img: "./assets/milk.png", icon: "🥛", text: "حليب" }
       ]
     };
 
@@ -631,7 +631,10 @@
         const div = document.createElement("div");
         div.className = "aac-card";
         div.id = prefix + "_" + idx;
-        div.innerHTML = `<span>${c.icon}</span><strong>${escapeHtml(c.text)}</strong>`;
+        const mediaHtml = c.img
+          ? `<img src="${escapeHtml(c.img)}" alt="${escapeHtml(c.text)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><span style="display:none;">${escapeHtml(c.icon || "")}</span>`
+          : `<span>${escapeHtml(c.icon || "")}</span>`;
+        div.innerHTML = `${mediaHtml}<strong>${escapeHtml(c.text)}</strong>`;
         div.onclick = () => speakText(c.text, div.id);
         el.appendChild(div);
       });
@@ -674,6 +677,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "letter-btn" + (i === 0 ? " active" : "");
+        btn.id = "letterBtn_" + i;
         btn.textContent = letter;
         btn.onclick = () => {
           selectedLetterIndex = i;
@@ -745,7 +749,9 @@
         return;
       }
       if (data?.user) {
-        await sb.from("profiles").upsert({ id: data.user.id, ...profileMeta });
+        try {
+          await sb.from("profiles").upsert({ id: data.user.id, ...profileMeta });
+        } catch (_) {}
         currentUser = data.user;
       }
       if (!data?.session) {
@@ -838,14 +844,30 @@
     }
 
     async function uploadRecording() {
-      if (!recordedBlob || !currentUser || !sb) return;
+      const statusEl = document.getElementById("recStatus");
+      if (!recordedBlob || !currentUser || !sb) {
+        statusEl.textContent = "سجّل الدخول أولاً ثم سجّل صوتاً.";
+        return;
+      }
       const ext = recordedMime.includes("mp4") ? "m4a" : "webm";
       const filePath = `${currentUser.id}/${Date.now()}_${selectedLetterIndex}.${ext}`;
-      await sb.storage.from(AUDIO_BUCKET).upload(filePath, recordedBlob, { contentType: recordedMime });
-      await sb.from("recordings").insert({ child_id: currentUser.id, letter: LETTERS[selectedLetterIndex], storage_path: filePath });
+      const { error: uploadError } = await sb.storage.from(AUDIO_BUCKET).upload(filePath, recordedBlob, { contentType: recordedMime });
+      if (uploadError) {
+        statusEl.textContent = "فشل رفع الملف: " + uploadError.message;
+        return;
+      }
+      const { error: insertError } = await sb.from("recordings").insert({
+        child_id: currentUser.id,
+        letter: LETTERS[selectedLetterIndex],
+        storage_path: filePath
+      });
+      if (insertError) {
+        statusEl.textContent = "تم الرفع لكن تعذر حفظ السجل: " + insertError.message;
+        return;
+      }
       recordedBlob = null;
       document.getElementById("uploadBtn").disabled = true;
-      document.getElementById("recStatus").textContent = "تم الحفظ بنجاح ✅";
+      statusEl.textContent = "تم الحفظ بنجاح ✅";
     }
 
     function hideSplash() {
@@ -864,7 +886,6 @@
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    // شبكة أمان قصوى حتى لا يبقى الـ splash عالقاً أبداً
     const splashFailSafe = setTimeout(() => {
       showSection("triageStep1");
       hideSplash();
