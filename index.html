@@ -909,7 +909,8 @@ async function signOutApp() {
     initUI();
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.json").catch(() => {});
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
