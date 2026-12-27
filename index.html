@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="ar" dir="rtl">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -93,9 +94,13 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 7px 11px; font-size: 0.85rem; border-radius: 9px; }
     .error-text { color: var(--danger); font-size: 0.9rem; margin-top: 10px; text-align: center; min-height: 20px; }
-    .ok-text { color: var(--ok); font-size: 0.9rem; margin-top: 10px; text-align: center; }
 
-    /* Menu Hamburger */
+    .menu-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 90;
+    }
     .menu-panel {
       position: fixed;
       right: -300px;
@@ -113,16 +118,13 @@
     }
     .menu-panel.open { right: 0; }
     .menu-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
-    .menu-body { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; flex-grow: 1; }
+    .menu-body { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; flex-grow: 1; overflow-y: auto; }
     .menu-item { text-align: right; padding: 12px 15px; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--text); background: transparent; transition: 0.15s; width: 100%; display: flex; align-items: center; gap: 10px; }
     .menu-item:hover { background: var(--accent); }
     .menu-item.active { background: var(--primary); color: #fff; }
     .menu-footer { border-top: 1px solid var(--border); padding-top: 15px; }
 
-    .hamburger-btn { font-size: 1.5rem; line-height: 1; padding: 5px 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
-
-    .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tab-btn { width: auto; }
+    .hamburger-btn { font-size: 1.4rem; line-height: 1; padding: 5px 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
 
     .letters-grid {
       display: grid;
@@ -140,10 +142,9 @@
       color: var(--text);
     }
     .letter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .letter-btn.mastered { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
 
-    .aac-tabs { display: flex; gap: 5px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; overflow-x: auto; }
-    .aac-tab-btn { background: none; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .aac-tabs { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; overflow-x: auto; }
+    .aac-tab-btn { background: none; border: none; padding: 7px 12px; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 600; white-space: nowrap; }
     .aac-tab-btn.active { background: var(--primary); color: #fff; }
 
     .aac-grid {
@@ -163,7 +164,7 @@
     .aac-card span { display: block; font-size: 1.7rem; margin-bottom: 4px; }
 
     .rec-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
-    .rec-item, .child-row {
+    .rec-item {
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
@@ -180,11 +181,8 @@
       font-weight: 700;
     }
     .b-ok { background: #E4F5EC; color: var(--ok); }
-    .b-warn { background: #FFF4DF; color: var(--warn); }
-    .b-bad { background: #FDE8E8; color: var(--danger); }
     .hidden { display: none !important; }
 
-    /* شاشة الترحيب */
     #splash-screen {
       position: fixed;
       inset: 0;
@@ -196,7 +194,7 @@
       justify-content: center;
       gap: 14px;
       z-index: 9999;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.35s ease;
     }
     .splash-letters-bg {
       position: absolute;
@@ -216,37 +214,23 @@
       text-align: center;
       line-height: 1.2;
     }
-    .splash-logo,
-    .splash-title {
-      position: relative;
-      z-index: 2;
-    }
+    .splash-logo, .splash-title { position: relative; z-index: 2; }
     .splash-logo {
       width: 120px;
       height: 120px;
       border-radius: 28px;
       object-fit: cover;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
-      animation: notqiSpinDouble 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+      animation: notqiSpinDouble 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
     @keyframes notqiSpinDouble {
-      0% { transform: rotate(0deg) scale(0.6); opacity: 0.2; }
-      50% { transform: rotate(360deg) scale(1.1); opacity: 1; }
-      100% { transform: rotate(720deg) scale(1); opacity: 0; }
+      0% { transform: rotate(0deg) scale(0.75); }
+      50% { transform: rotate(360deg) scale(1.06); }
+      100% { transform: rotate(720deg) scale(1); }
     }
-    .splash-title {
-      margin: 0;
-      font-size: 32px;
-      color: #ffffff;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      opacity: 0;
-      animation: fadeIn 0.4s 0.7s forwards;
-    }
-    @keyframes fadeIn { to { opacity: 1; } }
+    .splash-title { margin: 0; font-size: 32px; color: #ffffff; font-weight: 800; letter-spacing: 0.5px; }
     #splash-screen.hide { opacity: 0; pointer-events: none; }
 
-    /* شاشات التشخيص (Triage) */
     .triage-wrap {
       max-width: 820px;
       margin: 18px auto;
@@ -270,19 +254,13 @@
       margin: 16px 0 18px;
     }
     .triage-card {
-      position: relative;
       text-align: right;
       background: #FFFFFF;
       border: 1.5px solid var(--border);
       border-radius: 16px;
       padding: 15px;
       cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-    .triage-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--primary);
-      box-shadow: 0 10px 24px rgba(47, 111, 115, 0.1);
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
     .triage-card.selected {
       border-color: var(--primary);
@@ -302,15 +280,13 @@
     }
     .triage-card strong { display: block; font-size: 1rem; margin-bottom: 4px; color: var(--text); }
     .triage-card small { display: block; color: var(--muted); line-height: 1.45; }
-
     .triage-footer { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 16px; }
   </style>
 </head>
 <body>
-  <!-- شاشة الترحيب العصرية -->
   <div id="splash-screen" aria-hidden="true">
     <div class="splash-letters-bg" id="splashLettersBg"></div>
-    <img src="./icon-192.png" alt="شعار نطق" class="splash-logo" />
+    <img src="./icon-192.png" alt="شعار نطق" class="splash-logo" onerror="this.style.display='none'" />
     <h1 class="splash-title">نطق</h1>
   </div>
 
@@ -320,86 +296,61 @@
       <span id="hdrSub">منصة متابعة النطق السحابية</span>
     </div>
     <div class="hdr-actions">
-      <button type="button" class="pill hamburger-btn" id="menuToggleBtn" onclick="toggleMenu()" title="القائمة">
-        ☰
-      </button>
+      <button type="button" class="pill hamburger-btn" id="menuToggleBtn" onclick="toggleMenu()" title="القائمة">☰</button>
     </div>
   </header>
 
-  <!-- القائمة الجانبية (Hamburger Menu) -->
+  <div class="menu-backdrop hidden" id="menuBackdrop" onclick="toggleMenu(false)"></div>
   <aside class="menu-panel" id="sideMenu">
     <div>
       <div class="menu-header">
         <strong>المحاور العلاجية</strong>
-        <button type="button" class="btn-outline btn-sm" onclick="toggleMenu()">✕</button>
+        <button type="button" class="btn-outline btn-sm" onclick="toggleMenu(false)">✕</button>
       </div>
       <div class="menu-body">
-        <button type="button" class="menu-item active" id="menuNavMain" onclick="switchNav('main')">
-          <span>🏠</span> الصفحة الرئيسية
-        </button>
-        <button type="button" class="menu-item" id="menuNavLetters" onclick="switchNav('letters')">
-          <span>🔤</span> تدريب الحروف (28)
-        </button>
-        <button type="button" class="menu-item" id="menuNavNumbers" onclick="switchNav('numbers')">
-          <span>🔢</span> الأرقام الناطقة (1-30)
-        </button>
-        <button type="button" class="menu-item" id="menuNavAac" onclick="switchNav('aac')">
-          <span>🗣️</span> بطاقات التواصل AAC
-        </button>
-        <button type="button" class="menu-item" id="menuNavVocab" onclick="switchNav('vocab')">
-          <span>🖼️</span> الأثاث والمأكولات
-        </button>
-        <button type="button" class="menu-item" id="menuNavRecs" onclick="switchNav('recs')">
-          <span>🎙️</span> التسجيل الصوتي
-        </button>
-        <button type="button" class="menu-item" id="menuNavEval" onclick="switchNav('eval')">
-          <span>📊</span> التقييم والمتابعة
-        </button>
+        <button type="button" class="menu-item active" id="menuNavMain" onclick="switchNav('main')"><span>🏠</span> الصفحة الرئيسية</button>
+        <button type="button" class="menu-item" id="menuNavLetters" onclick="switchNav('letters')"><span>🔤</span> تدريب الحروف (28)</button>
+        <button type="button" class="menu-item" id="menuNavNumbers" onclick="switchNav('numbers')"><span>🔢</span> الأرقام الناطقة (1-30)</button>
+        <button type="button" class="menu-item" id="menuNavAac" onclick="switchNav('aac')"><span>🗣️</span> بطاقات التواصل AAC</button>
+        <button type="button" class="menu-item" id="menuNavVocab" onclick="switchNav('vocab')"><span>🖼️</span> الأثاث والمأكولات</button>
+        <button type="button" class="menu-item" id="menuNavRecs" onclick="switchNav('recs')"><span>🎙️</span> التسجيل الصوتي</button>
+        <button type="button" class="menu-item" id="menuNavEval" onclick="switchNav('eval')"><span>📊</span> التقييم والمتابعة</button>
       </div>
     </div>
     <div class="menu-footer">
-      <button type="button" class="btn-danger" style="width:100%;" onclick="signOutApp()">
-        تسجيل الخروج
-      </button>
+      <button type="button" class="btn-danger" style="width:100%;" onclick="signOutApp()">تسجيل الخروج</button>
     </div>
   </aside>
 
   <main class="container">
-    <!-- 1. شاشة التشخيص الأولى (تعدد الاختيارات) -->
     <section id="triageStep1" class="card triage-wrap hidden">
       <div class="triage-header">
         <div>
           <h2 style="margin:0 0 4px;">تشخيص الحالة اللغوية</h2>
-          <p style="margin:0; color:var(--muted); font-size:0.92rem;">
-            حدد كافة التحديات أو الاضطرابات التي يواجهها المريض.
-          </p>
+          <p style="margin:0; color:var(--muted); font-size:0.92rem;">اختر مشكلة واحدة أو أكثر للمتابعة.</p>
         </div>
         <span class="badge b-ok">الخطوة 1 من 3</span>
       </div>
-
       <div id="triageGrid" class="triage-grid"></div>
-
+      <div class="field">
+        <label>ملاحظة إضافية (اختياري)</label>
+        <input type="text" id="triageNote" placeholder="مثال: صعوبة في حرف الراء أو التوقف في بداية الكلام" />
+      </div>
       <div class="triage-footer">
-        <div></div>
-        <button type="button" class="btn-primary btn-sm" style="width:auto; padding:11px 24px;" onclick="goToTriageStep2()">
-          التالي ←
-        </button>
+        <button type="button" class="btn-outline btn-sm" onclick="showSection('loginBox')">لدي حساب بالفعل</button>
+        <button type="button" class="btn-primary btn-sm" style="width:auto; padding:11px 24px;" onclick="goToTriageStep2()">التالي ←</button>
       </div>
     </section>
 
-    <!-- 2. شاشة التشخيص الثانية (الجنس، العمر، وتاريخ الميلاد) -->
     <section id="triageStep2" class="card triage-wrap hidden">
       <div class="triage-header">
         <div>
           <h2 style="margin:0 0 4px;">البيانات الديموغرافية للمريض</h2>
-          <p style="margin:0; color:var(--muted); font-size:0.92rem;">
-            أدخل المعلومات الأساسية لتكييف الخطة العلاجية بدقة.
-          </p>
+          <p style="margin:0; color:var(--muted); font-size:0.92rem;">أدخل الجنس والعمر وسنة الميلاد.</p>
         </div>
         <span class="badge b-ok">الخطوة 2 من 3</span>
       </div>
-
-      <div class="grid-2">
+      <div class="grid-2" style="margin-top:14px;">
         <div class="field">
           <label>الجنس</label>
           <select id="triageGender">
@@ -408,68 +359,53 @@
           </select>
         </div>
         <div class="field">
-          <label>السنة</label>
-          <input type="number" id="triageYear" min="1950" max="2026" placeholder="مثال: 2018" />
+          <label>العمر</label>
+          <input type="number" id="triageAge" min="2" max="99" placeholder="مثال: 8" />
         </div>
       </div>
-
+      <div class="field">
+        <label>سنة الميلاد</label>
+        <input type="number" id="triageYear" min="1930" max="2026" placeholder="مثال: 2018" />
+      </div>
       <div class="triage-footer">
         <button type="button" class="btn-outline btn-sm" onclick="showSection('triageStep1')">السابق</button>
-        <button type="button" class="btn-primary btn-sm" style="width:auto; padding:11px 24px;" onclick="goToTriageStep3()">
-          التالي ←
-        </button>
+        <button type="button" class="btn-primary btn-sm" style="width:auto; padding:11px 24px;" onclick="goToTriageStep3()">التالي ←</button>
       </div>
     </section>
 
-    <!-- 3. شاشة الحساب والأدوار (الخطوة 3 والأخيرة) -->
     <section id="triageStep3" class="card auth-box hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h2 style="margin:0;">إنشاء حساب الدخول</h2>
         <span class="badge b-ok">الخطوة 3 من 3</span>
       </div>
-
       <div class="grid-2 field" id="roleSelector">
         <button type="button" class="btn-outline active" id="roleChildBtn" onclick="setRole('child')">👶 طفل</button>
         <button type="button" class="btn-outline" id="roleParentBtn" onclick="setRole('parent')">👪 ولي أمر</button>
         <button type="button" class="btn-outline" id="roleDiagBtn" onclick="setRole('diagnostician')">📋 ممرض تشخيصي</button>
         <button type="button" class="btn-outline" id="roleSpecBtn" onclick="setRole('specialist')">🩺 أخصائي</button>
       </div>
-
       <div class="field">
         <label>الاسم الكامل</label>
         <input type="text" id="authFullName" placeholder="الاسم الكامل" />
       </div>
-
       <div class="field">
         <label>البريد الإلكتروني</label>
         <input type="email" id="authEmail" autocomplete="email" placeholder="email@domain.com" />
       </div>
-
       <div class="field">
         <label>كلمة المرور</label>
-        <input type="password" id="authPassword" autocomplete="current-password" placeholder="••••••••" />
+        <input type="password" id="authPassword" autocomplete="new-password" placeholder="••••••••" />
       </div>
-
       <div class="triage-footer">
         <button type="button" class="btn-outline btn-sm" onclick="showSection('triageStep2')">السابق</button>
-        <button type="button" class="btn-primary btn-sm" style="width:auto; padding:11px 24px;" onclick="submitFullRegistration()">
-          تأكيد وإنشاء الحساب ←
-        </button>
+        <button type="button" class="btn-primary btn-sm" style="width:auto; padding:11px 24px;" onclick="submitFullRegistration()">تأكيد وإنشاء الحساب ←</button>
       </div>
       <div id="authMsg" class="error-text"></div>
-
-      <div style="margin-top:15px; text-align:center;">
-        <a href="#" onclick="showSection('loginBox'); return false;" style="color:var(--primary); font-size:0.88rem;">لديك حساب بالفعل؟ سجل الدخول</a>
-      </div>
     </section>
 
-    <!-- شاشة تسجيل الدخول المباشر -->
     <section id="loginBox" class="card auth-box hidden">
       <h2 style="margin:0 0 6px; text-align:center;">تسجيل الدخول</h2>
-      <p style="margin:0 0 14px; text-align:center; color:var(--muted); font-size:0.92rem;">
-        أدخل بريدك الإلكتروني وكلمة المرور
-      </p>
-
+      <p style="margin:0 0 14px; text-align:center; color:var(--muted); font-size:0.92rem;">أدخل بريدك الإلكتروني وكلمة المرور</p>
       <div class="field">
         <label>البريد الإلكتروني</label>
         <input type="email" id="loginEmail" autocomplete="email" placeholder="example@domain.com" />
@@ -478,74 +414,83 @@
         <label>كلمة المرور</label>
         <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••" />
       </div>
-
       <button type="button" class="btn-primary" onclick="loginDirect()">دخول</button>
       <div id="loginMsg" class="error-text"></div>
-
       <div style="margin-top:15px; text-align:center;">
         <a href="#" onclick="showSection('triageStep1'); return false;" style="color:var(--primary); font-size:0.88rem;">مستخدم جديد؟ ابدأ التشخيص</a>
       </div>
     </section>
 
-    <!-- واجهة المستخدم الرئيسية -->
     <section id="appDashboard" class="hidden">
-      <!-- تبويب الصفحة الرئيسية (نظرة عامة) -->
       <div id="tabContent_main">
         <div class="card">
           <h2>مرحباً بك في منصة نطق</h2>
-          <p style="color:var(--muted);">اختر أحد الأقسام أدناه لبدء التدريب والتواصل العلاجي.</p>
+          <p style="color:var(--muted);">اختر القسم المناسب من هنا أو من القائمة العلوية (☰).</p>
           <div class="grid-2" style="margin-top:15px;">
             <button type="button" class="btn-outline" onclick="switchNav('letters')">🔤 تدريب الحروف (28)</button>
             <button type="button" class="btn-outline" onclick="switchNav('numbers')">🔢 الأرقام الناطقة (1-30)</button>
-            <button type="button" class="btn-outline" onclick="switchNav('aac')">🗣️ بطاقات التواصل اليومي</button>
+            <button type="button" class="btn-outline" onclick="switchNav('aac')">🗣️ بطاقات التواصل AAC</button>
             <button type="button" class="btn-outline" onclick="switchNav('vocab')">🖼️ الأثاث والمأكولات</button>
             <button type="button" class="btn-outline" onclick="switchNav('recs')">🎙️ التسجيل الصوتي</button>
+            <button type="button" class="btn-outline" onclick="switchNav('eval')">📊 التقييم والمتابعة</button>
           </div>
         </div>
       </div>
 
-      <!-- تبويب الحروف -->
       <div class="card hidden" id="tabContent_letters">
         <h3 style="margin-top:0;">تدريب الحروف الـ 28</h3>
-        <p style="color:var(--muted); margin:0 0 8px;">
-          الحرف المختار: <strong id="selectedLetterLabel">أ</strong>
-        </p>
+        <p style="color:var(--muted); margin:0 0 8px;">الحرف المختار: <strong id="selectedLetterLabel">أ</strong></p>
         <div id="lettersGrid" class="letters-grid"></div>
       </div>
 
-      <!-- تبويب الأرقام حتى 30 -->
       <div class="card hidden" id="tabContent_numbers">
         <h3 style="margin-top:0;">الأرقام الناطقة (1 — 30)</h3>
         <p style="color:var(--muted); margin:0 0 8px;">اضغط على الرقم للنطق الصوتي.</p>
         <div id="numbersGrid" class="aac-grid"></div>
       </div>
 
-      <!-- تبويب بطاقات AAC -->
       <div class="card hidden" id="tabContent_aac">
-        <h3 style="margin-top:0;">بطاقات التواصل العاطفي والاجتماعي</h3>
-        <div class="aac-tabs" id="aacTabsBar">
-          <button type="button" class="aac-tab-btn active" onclick="switchCategory('needs', this)">الاحتياجات</button>
-          <button type="button" class="aac-tab-btn" onclick="switchCategory('emotions', this)">المشاعر</button>
-          <button type="button" class="aac-tab-btn" onclick="switchCategory('social', this)">التفاعل الاجتماعي</button>
+        <h3 style="margin-top:0;">بطاقات التواصل AAC</h3>
+        <div class="aac-tabs">
+          <button type="button" class="aac-tab-btn active" onclick="renderAacCategory('needs', this)">الاحتياجات</button>
+          <button type="button" class="aac-tab-btn" onclick="renderAacCategory('emotions', this)">المشاعر</button>
+          <button type="button" class="aac-tab-btn" onclick="renderAacCategory('social', this)">التفاعل الاجتماعي</button>
         </div>
         <div id="aacGrid" class="aac-grid"></div>
       </div>
 
-      <!-- تبويب مفردات البيئة (الأثاث والمأكولات) -->
       <div class="card hidden" id="tabContent_vocab">
-        <h3 style="margin-top:0;">البيئة المحيطة (الأثاث والمأكولات)</h3>
+        <h3 style="margin-top:0;">الأثاث المنزلي والمأكولات والمشروبات</h3>
         <div class="aac-tabs">
-          <button type="button" class="aac-tab-btn active" onclick="switchCategory('furniture', this)">أثاث منزلي</button>
-          <button type="button" class="aac-tab-btn" onclick="switchCategory('food', this)">مأكولات ومشروبات</button>
+          <button type="button" class="aac-tab-btn active" onclick="renderVocabCategory('furniture', this)">أثاث منزلي</button>
+          <button type="button" class="aac-tab-btn" onclick="renderVocabCategory('food', this)">مأكولات ومشروبات</button>
         </div>
         <div id="vocabGrid" class="aac-grid"></div>
       </div>
 
-      <!-- تبويب التسجيل الصوتي -->
       <div class="card hidden" id="tabContent_recs">
-        <h3 style="margin-top:0;">التسجيل الصوتي والتحليل</h3>
+        <h3 style="margin-top:0;">بطاقات التواصل AAC</h3>
+        <div class="aac-tabs">
+          <button type="button" class="aac-tab-btn active" onclick="renderAacCategory('needs', this)">الاحتياجات</button>
+          <button type="button" class="aac-tab-btn" onclick="renderAacCategory('emotions', this)">المشاعر</button>
+          <button type="button" class="aac-tab-btn" onclick="renderAacCategory('social', this)">التفاعل الاجتماعي</button>
+        </div>
+        <div id="aacGrid" class="aac-grid"></div>
+      </div>
+
+      <div class="card hidden" id="tabContent_vocab">
+        <h3 style="margin-top:0;">الأثاث المنزلي والمأكولات والمشروبات</h3>
+        <div class="aac-tabs">
+          <button type="button" class="aac-tab-btn active" onclick="renderVocabCategory('furniture', this)">أثاث منزلي</button>
+          <button type="button" class="aac-tab-btn" onclick="renderVocabCategory('food', this)">مأكولات ومشروبات</button>
+        </div>
+        <div id="vocabGrid" class="aac-grid"></div>
+      </div>
+
+      <div class="card hidden" id="tabContent_recs">
+        <h3 style="margin-top:0;">التسجيل الصوتي</h3>
         <div class="rec-controls">
-          <button type="button" class="btn-primary btn-sm" id="recBtn" onclick="toggleRecording()">🎙️ سجّل صوتك</button>
+          <button type="button" class="btn-primary btn-sm" style="width:auto;" id="recBtn" onclick="toggleRecording()">🎙️ سجّل صوتك</button>
           <button type="button" class="btn-outline btn-sm" id="playPreviewBtn" onclick="playPreview()" disabled>▶️ استماع للمعاينة</button>
           <button type="button" class="btn-outline btn-sm" id="uploadBtn" onclick="uploadRecording()" disabled>✅ حفظ التسجيل</button>
           <span id="recStatus" style="color:var(--muted);">جاهز للتسجيل</span>
@@ -553,9 +498,8 @@
         <div id="childRecordingsList" style="margin-top:15px;"></div>
       </div>
 
-      <!-- تبويب التقييم والمتابعة -->
       <div class="card hidden" id="tabContent_eval">
-        <h3 style="margin-top:0;">التقييم والمتابعة العلاجية</h3>
+        <h3 style="margin-top:0;">التقييم والمتابعة</h3>
         <div id="progressText" style="color:var(--muted);">نسبة الإتقان: 0% (0/28)</div>
         <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
         <div id="childEvaluationsBox" style="color:var(--muted);">لم يضف الأخصائي تقييماً بعد.</div>
@@ -568,7 +512,9 @@
     const SUPABASE_ANON_KEY = "sb_publishable_FijF8b7L-5louSTTF9WHlQ_JpjwVZjO";
     const AUDIO_BUCKET = "recordings";
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const sb = (window.supabase && window.supabase.createClient)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
     const LETTERS = ["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
 
@@ -605,7 +551,7 @@
       ],
       social: [
         { icon: "🙏", text: "شكراً" }, { icon: "👋", text: "مرحباً" }, { icon: "🙋‍♂️", text: "إلى اللقاء" },
-        { icon: "🙌", text: "شكراً جزيلاً" }, { icon: "🙋", text: "دوري أنا" }, { icon: "🙇", text: "آسف" }
+        { icon: "🙋", text: "دوري أنا" }, { icon: "🙇", text: "آسف" }
       ],
       furniture: [
         { icon: "🪑", text: "كرسي" }, { icon: "🛏️", text: "سرير" }, { icon: "🚪", text: "نافذة" },
@@ -617,12 +563,8 @@
       ]
     };
 
-    let selectedProblems = new Set();
-    let selectedGender = "male";
-    let selectedYear = "2018";
+    const selectedProblems = new Set();
     let selectedRole = "child";
-    let activeCategory = "needs";
-
     let currentUser = null;
     let selectedLetterIndex = 0;
     let mediaRecorder = null;
@@ -630,6 +572,13 @@
     let recordedBlob = null;
     let recordedMime = "audio/webm";
     let previewUrl = null;
+    let splashDismissed = false;
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
 
     function buildSplashLetters() {
       const bg = document.getElementById("splashLettersBg");
@@ -643,43 +592,65 @@
       bg.appendChild(frag);
     }
 
-    function toggleMenu() {
+    function toggleMenu(forceState) {
       const menu = document.getElementById("sideMenu");
-      menu.classList.toggle("open");
+      const backdrop = document.getElementById("menuBackdrop");
+      const open = typeof forceState === "boolean" ? forceState : !menu.classList.contains("open");
+      menu.classList.toggle("open", open);
+      backdrop.classList.toggle("hidden", !open);
     }
 
     function showSection(id) {
-      ["triageStep1", "triageStep2", "triageStep3", "loginBox", "appDashboard"].forEach(sec => {
+      ["triageStep1", "triageStep2", "triageStep3", "loginBox", "appDashboard"].forEach((sec) => {
         document.getElementById(sec)?.classList.add("hidden");
       });
       document.getElementById(id)?.classList.remove("hidden");
     }
 
     function switchNav(tab) {
-      ["main", "letters", "numbers", "aac", "vocab", "recs", "eval"].forEach(t => {
+      ["main", "letters", "numbers", "aac", "vocab", "recs", "eval"].forEach((t) => {
         document.getElementById("tabContent_" + t)?.classList.toggle("hidden", t !== tab);
         const menuBtn = document.getElementById("menuNav" + t.charAt(0).toUpperCase() + t.slice(1));
         if (menuBtn) menuBtn.classList.toggle("active", t === tab);
       });
-      toggleMenu();
+      toggleMenu(false);
     }
 
-    function switchCategory(cat, btn) {
-      activeCategory = cat;
-      document.querySelectorAll(".aac-tab-btn").forEach(b => b.classList.remove("active"));
+    function renderCardGrid(containerId, items, prefix) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = "";
+      items.forEach((c, idx) => {
+        const div = document.createElement("div");
+        div.className = "aac-card";
+        div.id = prefix + "_" + idx;
+        div.innerHTML = `<span>${c.icon}</span><strong>${escapeHtml(c.text)}</strong>`;
+        div.onclick = () => speakText(c.text, div.id);
+        el.appendChild(div);
+      });
+    }
+
+    function renderAacCategory(cat, btn) {
+      document.querySelectorAll("#tabContent_aac .aac-tab-btn").forEach((b) => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
-      renderGrids();
+      renderCardGrid("aacGrid", AAC_MAP[cat] || [], "aac_" + cat);
+    }
+
+    function renderVocabCategory(cat, btn) {
+      document.querySelectorAll("#tabContent_vocab .aac-tab-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderCardGrid("vocabGrid", AAC_MAP[cat] || [], "vocab_" + cat);
     }
 
     function initUI() {
       const grid = document.getElementById("triageGrid");
       grid.innerHTML = "";
-      TRIAGE_PROBLEMS.forEach(item => {
+      TRIAGE_PROBLEMS.forEach((item) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "triage-card";
         btn.innerHTML = `
-          <div class="triage-top"><span class="triage-emoji">${item.emoji}</span><span class="triage-tag">${item.tag}</span></div>
+          <div class="triage-top"><span class="triage-emoji">${item.emoji}</span><span class="triage-tag">${escapeHtml(item.tag)}</span></div>
           <strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.desc)}</small>
         `;
         btn.onclick = () => {
@@ -690,7 +661,6 @@
         grid.appendChild(btn);
       });
 
-      // الحروف
       const lettersGrid = document.getElementById("lettersGrid");
       lettersGrid.innerHTML = "";
       LETTERS.forEach((letter, i) => {
@@ -702,156 +672,122 @@
           selectedLetterIndex = i;
           document.getElementById("selectedLetterLabel").textContent = letter;
           document.querySelectorAll("#lettersGrid .letter-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
+          speakText("حرف " + letter, btn.id);
         };
         lettersGrid.appendChild(btn);
       });
 
-      // الأرقام עד 30 مع الصوت
-      const numGrid = document.getElementById("numbersGrid");
-      if (numGrid) {
-        numGrid.innerHTML = "";
-        NUMBER_CARDS.forEach((c, idx) => {
-          const div = document.createElement("div");
-          div.className = "aac-card";
-          div.id = "numCard_" + idx;
-          div.innerHTML = `<span>${c.icon}</span><strong>${c.text}</strong>`;
-          div.onclick = () => speakText(c.text, div.id);
-          numGrid.appendChild(div);
-        });
-      }
-
-      renderGrids();
-    }
-
-    function renderGrids() {
-      const aacGrid = document.getElementById("aacGrid");
-      const vocabGrid = document.getElementById("vocabGrid");
-
-      if (aacGrid) {
-        aacGrid.innerHTML = "";
-        ["needs", "emotions", "social"].forEach(cat => {
-          (AAC_MAP[cat] || []).forEach((c, idx) => {
-            const div = document.createElement("div");
-            div.className = "aac-card";
-            div.id = "aac_" + cat + "_" + idx;
-            div.innerHTML = `<span>${c.icon}</span><strong>${c.text}</strong>`;
-            div.onclick = () => speakText(c.text, div.id);
-            aacGrid.appendChild(div);
-          });
-        });
-      }
-
-      if (vocabGrid) {
-        vocabGrid.innerHTML = "";
-        ["furniture", "food"].forEach(cat => {
-          (AAC_MAP[cat] || []).forEach((c, idx) => {
-            const div = document.createElement("div");
-            div.className = "aac-card";
-            div.id = "vocab_" + cat + "_" + idx;
-            div.innerHTML = `<span>${c.icon}</span><strong>${c.text}</strong>`;
-            div.onclick = () => speakText(c.text, div.id);
-            vocabGrid.appendChild(div);
-          });
-        });
-      }
+      renderCardGrid("numbersGrid", NUMBER_CARDS, "numCard");
+      renderAacCategory("needs", document.querySelector("#tabContent_aac .aac-tab-btn"));
+      renderVocabCategory("furniture", document.querySelector("#tabContent_vocab .aac-tab-btn"));
     }
 
     function setRole(role) {
       selectedRole = role;
-      document.querySelectorAll("#roleSelector .btn-outline").forEach(b => b.classList.remove("active"));
-      document.getElementById("role" + role.charAt(0).toUpperCase() + role.slice(1) + "Btn")?.classList.add("active");
+      const map = { child: "roleChildBtn", parent: "roleParentBtn", diagnostician: "roleDiagBtn", specialist: "roleSpecBtn" };
+      Object.entries(map).forEach(([k, id]) => {
+        document.getElementById(id)?.classList.toggle("active", k === role);
+      });
     }
 
     function goToTriageStep2() {
       if (selectedProblems.size === 0) {
-        alert("يرجى اختيار مشكلة واحدة على الأقل للمتابعة.");
+        alert("اختر مشكلة واحدة على الأقل للمتابعة.");
         return;
       }
       showSection("triageStep2");
     }
 
     function goToTriageStep3() {
-      selectedGender = document.getElementById("triageGender").value;
-      selectedYear = document.getElementById("triageYear").value;
       showSection("triageStep3");
     }
 
     async function submitFullRegistration() {
+      const msgEl = document.getElementById("authMsg");
+      msgEl.textContent = "";
       const fullName = document.getElementById("authFullName").value.trim();
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
-
       if (!fullName || !email || !password) {
-        document.getElementById("authMsg").textContent = "يرجى ملء جميع الحقول المطلوبة.";
+        msgEl.textContent = "يرجى ملء الاسم الكامل والبريد الإلكتروني وكلمة المرور.";
+        return;
+      }
+      if (!sb) {
+        msgEl.textContent = "تعذر تهيئة الاتصال بقاعدة البيانات.";
         return;
       }
 
-      const diagnosisText = Array.from(selectedProblems).map(id => {
-        const found = TRIAGE_PROBLEMS.find(p => p.id === id);
+      const diagnosisText = Array.from(selectedProblems).map((id) => {
+        const found = TRIAGE_PROBLEMS.find((p) => p.id === id);
         return found ? found.title : id;
       }).join("، ");
+      const note = document.getElementById("triageNote").value.trim();
 
       const profileMeta = {
         role: selectedRole,
         full_name: fullName,
-        gender: selectedGender,
-        birth_year: Number(selectedYear) || 2018,
-        diagnosis: diagnosisText
+        gender: document.getElementById("triageGender").value,
+        age: Number(document.getElementById("triageAge").value) || null,
+        birth_year: Number(document.getElementById("triageYear").value) || null,
+        diagnosis: note ? `${diagnosisText} — ${note}` : diagnosisText
       };
 
-      const { data, error } = await sb.auth.signUp({
-        email,
-        password,
-        options: { data: profileMeta }
-      });
-
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: profileMeta } });
       if (error) {
-        document.getElementById("authMsg").textContent = error.message;
+        msgEl.textContent = error.message;
         return;
       }
-
       if (data?.user) {
         await sb.from("profiles").upsert({ id: data.user.id, ...profileMeta });
+        currentUser = data.user;
       }
-
-      currentUser = data?.user;
+      if (!data?.session) {
+        msgEl.textContent = "تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجل الدخول.";
+        return;
+      }
       showSection("appDashboard");
-      switchNav('letters');
+      switchNav("main");
     }
 
     async function loginDirect() {
+      const msgEl = document.getElementById("loginMsg");
+      msgEl.textContent = "";
       const email = document.getElementById("loginEmail").value.trim();
       const password = document.getElementById("loginPassword").value;
-      if (!email || !password) return;
+      if (!email || !password || !sb) return;
 
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) {
-        document.getElementById("loginMsg").textContent = error.message;
+        msgEl.textContent = error.message;
         return;
       }
-
-      currentUser = data?.user;
+      currentUser = data?.user || null;
       showSection("appDashboard");
-      switchNav('main');
+      switchNav("main");
     }
-async function signOutApp() {
+
+    async function signOutApp() {
       try {
-        await sb.auth.signOut();
-      } catch (err) {}
+        if (sb?.auth) await sb.auth.signOut();
+      } catch (_) {}
       currentUser = null;
-      document.getElementById("sideMenu").classList.remove("open");
-      showSection("triageStep1");
+      toggleMenu(false);
+      showSection("loginBox");
     }
 
     function speakText(text, cardId) {
-      const cardEl = document.getElementById(cardId);
+      const cardEl = cardId ? document.getElementById(cardId) : null;
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       const voices = window.speechSynthesis.getVoices() || [];
-      const arVoice = voices.find(v => /ar-DZ|ar-SA|^ar/i.test(v.lang));
-      utter.voice = arVoice;
-      utter.lang = arVoice ? arVoice.lang : "ar-SA";
+      const arVoice = voices.find((v) => /ar-DZ|ar-SA|^ar/i.test(v.lang));
+      if (arVoice) {
+        utter.voice = arVoice;
+        utter.lang = arVoice.lang;
+      } else {
+        utter.lang = "ar-SA";
+      }
       utter.rate = 0.92;
       utter.onstart = () => cardEl?.classList.add("speaking");
       utter.onend = () => cardEl?.classList.remove("speaking");
@@ -872,9 +808,9 @@ async function signOutApp() {
         audioChunks = [];
         recordedMime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
         mediaRecorder = new MediaRecorder(stream, { mimeType: recordedMime });
-        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
         mediaRecorder.onstop = () => {
-          stream.getTracks().forEach(t => t.stop());
+          stream.getTracks().forEach((t) => t.stop());
           recordedBlob = new Blob(audioChunks, { type: recordedMime });
           if (previewUrl) URL.revokeObjectURL(previewUrl);
           previewUrl = URL.createObjectURL(recordedBlob);
@@ -885,13 +821,17 @@ async function signOutApp() {
         mediaRecorder.start();
         recBtn.textContent = "⏹️ إيقاف التسجيل";
         statusEl.textContent = "جاري التسجيل...";
-      } catch (err) { statusEl.textContent = "تعذر الوصول للميكروفون."; }
+      } catch (_) {
+        statusEl.textContent = "تعذر الوصول للميكروفون.";
+      }
     }
 
-    function playPreview() { if (previewUrl) new Audio(previewUrl).play(); }
+    function playPreview() {
+      if (previewUrl) new Audio(previewUrl).play();
+    }
 
     async function uploadRecording() {
-      if (!recordedBlob || !currentUser) return;
+      if (!recordedBlob || !currentUser || !sb) return;
       const ext = recordedMime.includes("mp4") ? "m4a" : "webm";
       const filePath = `${currentUser.id}/${Date.now()}_${selectedLetterIndex}.${ext}`;
       await sb.storage.from(AUDIO_BUCKET).upload(filePath, recordedBlob, { contentType: recordedMime });
@@ -901,8 +841,13 @@ async function signOutApp() {
       document.getElementById("recStatus").textContent = "تم الحفظ بنجاح ✅";
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&": "&", "<": "&lt;", ">": "&gt;", '"': """, "'": "'" }[m]));
+    function hideSplash() {
+      if (splashDismissed) return;
+      splashDismissed = true;
+      const splash = document.getElementById("splash-screen");
+      if (!splash) return;
+      splash.classList.add("hide");
+      setTimeout(() => { splash.style.display = "none"; }, 360);
     }
 
     buildSplashLetters();
@@ -910,29 +855,38 @@ async function signOutApp() {
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
-      
     }
 
-    window.addEventListener("DOMContentLoaded", async () => {
-      buildSplashLetters();
+    // شبكة أمان قصوى حتى لا يبقى الـ splash عالقاً أبداً
+    const splashFailSafe = setTimeout(() => {
+      showSection("triageStep1");
+      hideSplash();
+    }, 3500);
 
+    window.addEventListener("DOMContentLoaded", () => {
       setTimeout(async () => {
-        const splash = document.getElementById("splash-screen");
-        if (splash) splash.classList.add("hide");
-
-        const { data } = await sb.auth.getSession();
-        if (data?.session?.user) {
-          currentUser = data.session.user;
-          showSection("appDashboard");
-          switchNav('main');
-        } else {
+        try {
+          if (sb?.auth) {
+            const sessionPromise = sb.auth.getSession();
+            const timeoutPromise = new Promise((_, reject) =>
+              setTimeout(() => reject(new Error("session timeout")), 2000)
+            );
+            const { data } = await Promise.race([sessionPromise, timeoutPromise]);
+            if (data?.session?.user) {
+              currentUser = data.session.user;
+              showSection("appDashboard");
+              switchNav("main");
+              return;
+            }
+          }
           showSection("triageStep1");
+        } catch (_) {
+          showSection("triageStep1");
+        } finally {
+          clearTimeout(splashFailSafe);
+          hideSplash();
         }
-
-        setTimeout(() => {
-          if (splash) splash.style.display = "none";
-        }, 400);
-      }, 1800);
+      }, 1450);
     });
   </script>
 </body>
