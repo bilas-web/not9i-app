@@ -55,6 +55,23 @@
       display: flex;
       align-items: center;
       gap: 5px;
+      position: relative;
+    }
+    .msg-badge {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
     }
     .container { max-width: 980px; margin: 0 auto; padding: 18px; }
     .card {
@@ -110,6 +127,41 @@
     .menu-item.active { background: var(--primary); color: #fff; }
     .menu-footer { border-top: 1px solid var(--border); padding-top: 15px; }
     .hamburger-btn { font-size: 1.4rem; line-height: 1; padding: 5px 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+
+    .inbox-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .inbox-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+    }
+    .inbox-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--accent);
+    }
+    .inbox-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+    }
 
     .letters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; margin-top: 10px; }
     .letter-btn { background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 0; font-size: 1.25rem; font-weight: 800; color: var(--text); }
@@ -194,9 +246,23 @@
       <span id="hdrSub">منصة متابعة النطق السحابية</span>
     </div>
     <div class="hdr-actions">
-      <button type="button" class="pill hamburger-btn" id="menuToggleBtn" onclick="toggleMenu()" title="القائمة">☰</button>
+      <button type="button" class="pill hamburger-btn" id="inboxBtn" onclick="openInboxModal()" title="ملاحظات الأخصائي" aria-label="ملاحظات الأخصائي">
+        ✉️
+        <span class="msg-badge hidden" id="unreadMsgBadge">0</span>
+      </button>
+      <button type="button" class="pill hamburger-btn" id="menuToggleBtn" onclick="toggleMenu()" title="القائمة" aria-label="القائمة">☰</button>
     </div>
   </header>
+
+  <div class="inbox-modal hidden" id="inboxModal" onclick="if(event.target===this)closeInboxModal()">
+    <div class="inbox-card">
+      <div class="inbox-head">
+        <strong>ملاحظات الأخصائي</strong>
+        <button type="button" class="btn-outline btn-sm" onclick="closeInboxModal()">✕</button>
+      </div>
+      <div class="inbox-body" id="inboxMessagesList">جاري التحميل...</div>
+    </div>
+  </div>
 
   <div class="menu-backdrop hidden" id="menuBackdrop" onclick="toggleMenu(false)"></div>
   <aside class="menu-panel" id="sideMenu">
@@ -415,33 +481,51 @@
         <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
         <div id="childEvaluationsBox" style="color:var(--muted);">لم يضف الأخصائي تقييماً بعد.</div>
 
-        <div id="specialistEvalPanel" class="section-recorder hidden" style="margin-top:16px;">
-          <h4 style="margin:0 0 10px;">لوحة الأخصائي / الممرض التشخيصي</h4>
+        <div id="specialistRosterBox" class="section-recorder hidden" style="margin-top:16px;">
+          <div class="rec-row" style="margin-bottom:10px;">
+            <h4 style="margin:0;">قائمة الأطفال المتابعين</h4>
+            <button type="button" class="btn-outline btn-sm" onclick="loadChildrenRoster()">🔄 تحديث القائمة</button>
+          </div>
           <div class="grid-2">
             <div class="field">
-              <label>معرّف الطفل (Child ID)</label>
-              <input type="text" id="evalChildIdInput" placeholder="يُملأ تلقائياً أو الصق UUID الطفل" />
+              <label>اختر الطفل</label>
+              <select id="specialistChildSelect" onchange="onSelectChildFromRoster(this.value)">
+                <option value="">— اختر طفلاً —</option>
+              </select>
             </div>
+            <div class="field">
+              <label>أو أدخل معرّف الطفل يدوياً (Child ID)</label>
+              <input type="text" id="evalChildIdInput" placeholder="UUID الطفل" onchange="onSelectChildFromRoster(this.value)" />
+            </div>
+          </div>
+          <div id="selectedChildSummary" class="rec-meta" style="padding:8px 10px; background:#fff; border:1px solid var(--border); border-radius:10px;">
+            لم يتم اختيار طفل بعد.
+          </div>
+        </div>
+
+        <div id="specialistEvalPanel" class="section-recorder hidden" style="margin-top:16px;">
+          <h4 style="margin:0 0 10px;">إرسال تقييم وملاحظة للطفل</h4>
+          <div class="grid-2">
             <div class="field">
               <label>عدد الحروف المتقنة (0 - 28)</label>
               <input type="number" id="evalMasteredInput" min="0" max="28" value="0" />
             </div>
-          </div>
-          <div class="field">
-            <label>الحالة السريرية</label>
-            <select id="evalStatusInput">
-              <option value="متقن">متقن</option>
-              <option value="يحتاج تدريب">يحتاج تدريب</option>
-              <option value="بداية تحسن">بداية تحسن</option>
-              <option value="يحتاج متابعة مكثفة">يحتاج متابعة مكثفة</option>
-            </select>
+            <div class="field">
+              <label>الحالة السريرية</label>
+              <select id="evalStatusInput">
+                <option value="جيد">جيد</option>
+                <option value="يتحسن">يتحسن</option>
+                <option value="يحتاج تدريب">يحتاج تدريب</option>
+                <option value="يحتاج متابعة مكثفة">يحتاج متابعة مكثفة</option>
+              </select>
+            </div>
           </div>
           <div class="field">
             <label>ملاحظة الأخصائي / التوصيات</label>
             <textarea id="evalNoteInput" rows="3" placeholder="اكتب ملاحظة حول مخارج الحروف، الطلاقة، أو التمارين المنزلية..."></textarea>
           </div>
           <div class="rec-controls" style="margin-top:0;">
-            <button type="button" class="btn-primary btn-sm" style="width:auto;" onclick="saveEvaluation()">💾 حفظ التقييم</button>
+            <button type="button" class="btn-primary btn-sm" style="width:auto;" onclick="saveEvaluation()">📨 إرسال وحفظ للطفل</button>
             <span id="evalSaveStatus" style="color:var(--muted); font-size:0.86rem;"></span>
           </div>
           <div id="specialistEvalHistory" style="margin-top:12px;"></div>
@@ -449,12 +533,14 @@
       </div>
     </section>
   </main>
+
   <script>
     const SUPABASE_URL = "https://yfkegqbhjijfkjgqsmuz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_FijF8b7L-5louSTTF9WHlQ_JpjwVZjO";
     const AUDIO_BUCKET = "recordings";
     const LOCAL_REC_KEY = "notqi_local_recordings_v1";
     const LOCAL_EVAL_KEY = "notqi_local_evaluations_v1";
+    const SEEN_EVAL_KEY = "notqi_seen_eval_ids_v1";
 
     const sb = (window.supabase && window.supabase.createClient)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -584,6 +670,9 @@
     let activeRecContext = { category: "letters", label: "حرف أ" };
     let allRecordingsCache = [];
     let activeRecFilter = "all";
+    let childrenRosterCache = [];
+    let activeViewedChildId = null;
+    let latestEvaluationsCache = [];
 
     let cachedArVoice = null;
     let speechWarmedUp = false;
@@ -663,6 +752,65 @@
       backdrop.classList.toggle("hidden", !open);
     }
 
+    function readSeenEvalIds() {
+      try { return new Set(JSON.parse(localStorage.getItem(SEEN_EVAL_KEY) || "[]")); }
+      catch (_) { return new Set(); }
+    }
+
+    function writeSeenEvalIds(set) {
+      try { localStorage.setItem(SEEN_EVAL_KEY, JSON.stringify(Array.from(set))); } catch (_) {}
+    }
+
+    function updateUnreadBadge() {
+      const badge = document.getElementById("unreadMsgBadge");
+      if (!badge) return;
+      const seen = readSeenEvalIds();
+      const unread = latestEvaluationsCache.filter((ev) => !seen.has(String(ev.id))).length;
+      if (unread > 0) {
+        badge.textContent = String(unread);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    async function openInboxModal() {
+      const modal = document.getElementById("inboxModal");
+      const listEl = document.getElementById("inboxMessagesList");
+      if (!modal || !listEl) return;
+      modal.classList.remove("hidden");
+      listEl.innerHTML = "جاري تحميل الملاحظات...";
+
+      await loadEvaluations(currentUser?.id || null);
+
+      const seen = readSeenEvalIds();
+      latestEvaluationsCache.forEach((ev) => seen.add(String(ev.id)));
+      writeSeenEvalIds(seen);
+      updateUnreadBadge();
+
+      if (!latestEvaluationsCache.length) {
+        listEl.innerHTML = `<p style="color:var(--muted); margin:0;">لا توجد ملاحظات من الأخصائي حالياً.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = latestEvaluationsCache.map((ev) => `
+        <div class="rec-item" style="margin-top:0; margin-bottom:10px;">
+          <div class="rec-row">
+            <div>
+              <strong>${escapeHtml(ev.status || "ملاحظة")}</strong>
+              <span class="badge b-ok" style="margin-right:6px;">${Number(ev.mastered_letters) || 0}/28</span>
+              <div class="rec-meta">${ev.created_at ? new Date(ev.created_at).toLocaleString("ar-DZ") : ""}</div>
+            </div>
+          </div>
+          <p style="margin:8px 0 0;">${escapeHtml(ev.note || "بدون ملاحظة")}</p>
+        </div>
+      `).join("");
+    }
+
+    function closeInboxModal() {
+      document.getElementById("inboxModal")?.classList.add("hidden");
+    }
+
     function showSection(id) {
       ["triageStep1", "triageStep2", "triageStep3", "loginBox", "appDashboard"].forEach((sec) => {
         document.getElementById(sec)?.classList.add("hidden");
@@ -677,8 +825,11 @@
         if (menuBtn) menuBtn.classList.toggle("active", t === tab);
       });
       toggleMenu(false);
-      if (tab === "recs") loadRecordings();
-      if (tab === "eval") loadEvaluations();
+      if (tab === "recs") loadRecordings(activeViewedChildId);
+      if (tab === "eval") {
+        if (isClinicianRole(currentUserRole)) loadChildrenRoster();
+        loadEvaluations(activeViewedChildId);
+      }
     }
 
     function setRecTarget(category, label) {
@@ -856,6 +1007,7 @@
       }
       currentUserRole = role;
       applyRoleUI();
+      await loadEvaluations(user?.id || null);
     }
 
     function applyRoleUI() {
@@ -872,12 +1024,86 @@
         hdrSub.textContent = `منصة متابعة النطق السحابية — ${roleLabels[currentUserRole] || currentUserRole}`;
       }
 
+      document.getElementById("specialistRosterBox")?.classList.toggle("hidden", !isClinician);
       document.getElementById("specialistEvalPanel")?.classList.toggle("hidden", !isClinician);
+
+      if (!isClinician && currentUser?.id) {
+        activeViewedChildId = currentUser.id;
+      }
 
       const childInput = document.getElementById("evalChildIdInput");
       if (childInput && currentUser?.id && !childInput.value) {
         childInput.value = currentUser.id;
       }
+
+      if (isClinician) loadChildrenRoster();
+    }
+
+    async function loadChildrenRoster() {
+      const selectEl = document.getElementById("specialistChildSelect");
+      if (!selectEl) return;
+
+      let rows = [];
+      if (sb && currentUser?.id) {
+        try {
+          const { data, error } = await sb
+            .from("profiles")
+            .select("id, full_name, role, age, gender, diagnosis")
+            .eq("role", "child")
+            .order("full_name", { ascending: true });
+          if (!error && Array.isArray(data)) rows = data;
+        } catch (_) {}
+      }
+
+      if (!rows.length && currentUser?.id) {
+        rows = [{
+          id: currentUser.id,
+          full_name: currentUser.user_metadata?.full_name || "حسابي الحالي",
+          age: currentUser.user_metadata?.age || "",
+          diagnosis: currentUser.user_metadata?.diagnosis || ""
+        }];
+      }
+
+      childrenRosterCache = rows;
+      selectEl.innerHTML = `<option value="">— اختر طفلاً —</option>` + rows.map((c) => `
+        <option value="${escapeHtml(c.id)}">
+          ${escapeHtml(c.full_name || "طفل بدون اسم")}${c.age ? ` (${c.age} سنوات)` : ""}
+        </option>
+      `).join("");
+
+      if (activeViewedChildId) {
+        selectEl.value = activeViewedChildId;
+        renderSelectedChildSummary(activeViewedChildId);
+      }
+    }
+
+    function renderSelectedChildSummary(childId) {
+      const box = document.getElementById("selectedChildSummary");
+      if (!box) return;
+      const child = childrenRosterCache.find((c) => String(c.id) === String(childId));
+      if (!child) {
+        box.textContent = childId ? `الطفل المحدد: ${childId}` : "لم يتم اختيار طفل بعد.";
+        return;
+      }
+      box.innerHTML = `
+        <strong>الاسم:</strong> ${escapeHtml(child.full_name || "—")} |
+        <strong>العمر:</strong> ${escapeHtml(child.age ? child.age + " سنوات" : "—")} |
+        <strong>التشخيص:</strong> ${escapeHtml(child.diagnosis || "غير محدد")}
+      `;
+    }
+
+    async function onSelectChildFromRoster(childId) {
+      activeViewedChildId = (childId || "").trim() || null;
+      const idInput = document.getElementById("evalChildIdInput");
+      if (idInput && idInput.value !== (activeViewedChildId || "")) {
+        idInput.value = activeViewedChildId || "";
+      }
+      const sel = document.getElementById("specialistChildSelect");
+      if (sel && activeViewedChildId && sel.value !== activeViewedChildId) {
+        sel.value = activeViewedChildId;
+      }
+      renderSelectedChildSummary(activeViewedChildId);
+      await Promise.all([loadRecordings(activeViewedChildId), loadEvaluations(activeViewedChildId)]);
     }
 
     async function submitFullRegistration() {
@@ -950,6 +1176,9 @@
       try { if (sb?.auth) await sb.auth.signOut(); } catch (_) {}
       currentUser = null;
       currentUserRole = "child";
+      activeViewedChildId = null;
+      latestEvaluationsCache = [];
+      updateUnreadBadge();
       applyRoleUI();
       toggleMenu(false);
       showSection("loginBox");
@@ -1063,7 +1292,7 @@
 
       clearPreview();
       syncRecUI("تم الحفظ بنجاح ✅");
-      await loadRecordings();
+      await loadRecordings(activeViewedChildId);
     }
 
     function inferCategoryFromLabel(label = "") {
@@ -1077,17 +1306,18 @@
       return "letters";
     }
 
-    async function loadRecordings() {
+    async function loadRecordings(targetChildId = null) {
       const box = document.getElementById("childRecordingsList");
       if (!box) return;
       box.innerHTML = "جاري تحميل التسجيلات...";
 
+      const ownerId = targetChildId || activeViewedChildId || currentUser?.id;
       const items = [];
-      if (currentUser && sb) {
+      if (ownerId && sb) {
         const { data, error } = await sb
           .from("recordings")
           .select("*")
-          .eq("child_id", currentUser.id)
+          .eq("child_id", ownerId)
           .order("created_at", { ascending: false });
 
         if (!error && Array.isArray(data)) {
@@ -1107,7 +1337,8 @@
         }
       }
 
-      allRecordingsCache = [...items, ...readLocalRecordings()];
+      const localRows = (!ownerId || ownerId === currentUser?.id) ? readLocalRecordings() : [];
+      allRecordingsCache = [...items, ...localRows];
       renderRecordingsList();
     }
 
@@ -1164,7 +1395,7 @@
         alert("تعذر حذف التسجيل: " + error.message);
         return;
       }
-      await loadRecordings();
+      await loadRecordings(activeViewedChildId);
     }
 
     function readLocalEvaluations() {
@@ -1178,9 +1409,9 @@
 
     async function saveEvaluation() {
       const statusEl = document.getElementById("evalSaveStatus");
-      const childId = (document.getElementById("evalChildIdInput")?.value || currentUser?.id || "").trim();
+      const childId = (activeViewedChildId || document.getElementById("evalChildIdInput")?.value || currentUser?.id || "").trim();
       const mastered = Math.max(0, Math.min(28, Number(document.getElementById("evalMasteredInput")?.value) || 0));
-      const clinicalStatus = document.getElementById("evalStatusInput")?.value || "يحتاج تدريب";
+      const clinicalStatus = document.getElementById("evalStatusInput")?.value || "جيد";
       const note = (document.getElementById("evalNoteInput")?.value || "").trim();
 
       if (!note && mastered === 0) {
@@ -1211,37 +1442,43 @@
         const localList = readLocalEvaluations();
         localList.unshift({ id: "local_eval_" + Date.now(), isLocal: true, ...record });
         writeLocalEvaluations(localList);
-        if (statusEl) statusEl.textContent = "تم حفظ التقييم محلياً ✅";
+        if (statusEl) statusEl.textContent = "تم إرسال التقييم وحفظه محلياً ✅";
       } else if (statusEl) {
-        statusEl.textContent = "تم حفظ التقييم في السحابة ✅";
+        statusEl.textContent = "تم إرسال التقييم للطفل في السحابة ✅";
       }
 
       document.getElementById("evalNoteInput").value = "";
-      await loadEvaluations();
+      await loadEvaluations(childId);
     }
 
-    async function loadEvaluations() {
+    async function loadEvaluations(targetChildId = null) {
       const box = document.getElementById("childEvaluationsBox");
       const histBox = document.getElementById("specialistEvalHistory");
       const progressText = document.getElementById("progressText");
       const progressBar = document.getElementById("progressBar");
-      if (!box) return;
 
-      const targetChildId = (document.getElementById("evalChildIdInput")?.value || currentUser?.id || "").trim();
+      const ownerId = targetChildId || activeViewedChildId || currentUser?.id || "";
       const list = [];
 
-      if (sb && currentUser?.id) {
+      if (sb && ownerId) {
         try {
-          const query = sb.from("evaluations").select("*").order("created_at", { ascending: false });
-          const { data, error } = targetChildId ? await query.eq("child_id", targetChildId) : await query;
+          const { data, error } = await sb
+            .from("evaluations")
+            .select("*")
+            .eq("child_id", ownerId)
+            .order("created_at", { ascending: false });
           if (!error && Array.isArray(data)) {
             data.forEach((row) => list.push({ ...row, isLocal: false }));
           }
         } catch (_) {}
       }
 
-      const localRows = readLocalEvaluations().filter((r) => !targetChildId || r.child_id === targetChildId);
+      const localRows = readLocalEvaluations().filter((r) => !ownerId || r.child_id === ownerId);
       const merged = [...list, ...localRows];
+      latestEvaluationsCache = merged;
+      updateUnreadBadge();
+
+      if (!box) return;
 
       if (merged.length) {
         const latest = merged[0];
@@ -1278,12 +1515,12 @@
       if (!confirm("هل تريد حذف هذا التقييم؟")) return;
       if (isLocal) {
         writeLocalEvaluations(readLocalEvaluations().filter((r) => String(r.id) !== String(id)));
-        await loadEvaluations();
+        await loadEvaluations(activeViewedChildId);
         return;
       }
       if (sb) {
         await sb.from("evaluations").delete().eq("id", id);
-        await loadEvaluations();
+        await loadEvaluations(activeViewedChildId);
       }
     }
 
