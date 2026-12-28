@@ -414,15 +414,47 @@
         <div id="progressText" style="color:var(--muted);">نسبة الإتقان: 0% (0/28)</div>
         <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
         <div id="childEvaluationsBox" style="color:var(--muted);">لم يضف الأخصائي تقييماً بعد.</div>
+
+        <div id="specialistEvalPanel" class="section-recorder hidden" style="margin-top:16px;">
+          <h4 style="margin:0 0 10px;">لوحة الأخصائي / الممرض التشخيصي</h4>
+          <div class="grid-2">
+            <div class="field">
+              <label>معرّف الطفل (Child ID)</label>
+              <input type="text" id="evalChildIdInput" placeholder="يُملأ تلقائياً أو الصق UUID الطفل" />
+            </div>
+            <div class="field">
+              <label>عدد الحروف المتقنة (0 - 28)</label>
+              <input type="number" id="evalMasteredInput" min="0" max="28" value="0" />
+            </div>
+          </div>
+          <div class="field">
+            <label>الحالة السريرية</label>
+            <select id="evalStatusInput">
+              <option value="متقن">متقن</option>
+              <option value="يحتاج تدريب">يحتاج تدريب</option>
+              <option value="بداية تحسن">بداية تحسن</option>
+              <option value="يحتاج متابعة مكثفة">يحتاج متابعة مكثفة</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ملاحظة الأخصائي / التوصيات</label>
+            <textarea id="evalNoteInput" rows="3" placeholder="اكتب ملاحظة حول مخارج الحروف، الطلاقة، أو التمارين المنزلية..."></textarea>
+          </div>
+          <div class="rec-controls" style="margin-top:0;">
+            <button type="button" class="btn-primary btn-sm" style="width:auto;" onclick="saveEvaluation()">💾 حفظ التقييم</button>
+            <span id="evalSaveStatus" style="color:var(--muted); font-size:0.86rem;"></span>
+          </div>
+          <div id="specialistEvalHistory" style="margin-top:12px;"></div>
+        </div>
       </div>
     </section>
   </main>
-
   <script>
     const SUPABASE_URL = "https://yfkegqbhjijfkjgqsmuz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_FijF8b7L-5louSTTF9WHlQ_JpjwVZjO";
     const AUDIO_BUCKET = "recordings";
     const LOCAL_REC_KEY = "notqi_local_recordings_v1";
+    const LOCAL_EVAL_KEY = "notqi_local_evaluations_v1";
 
     const sb = (window.supabase && window.supabase.createClient)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -527,7 +559,7 @@
       ]
     };
 
-     const CAT_NAMES = {
+    const CAT_NAMES = {
       letters: "الحروف",
       numbers: "الأرقام",
       aac: "AAC",
@@ -540,6 +572,7 @@
     const selectedProblems = new Set();
     let selectedRole = "child";
     let currentUser = null;
+    let currentUserRole = "child";
     let selectedLetterIndex = 0;
     let mediaRecorder = null;
     let audioChunks = [];
@@ -554,6 +587,10 @@
 
     let cachedArVoice = null;
     let speechWarmedUp = false;
+
+    function isClinicianRole(role) {
+      return role === "specialist" || role === "diagnostician";
+    }
 
     function loadArabicVoice() {
       if (!("speechSynthesis" in window)) return;
@@ -641,6 +678,7 @@
       });
       toggleMenu(false);
       if (tab === "recs") loadRecordings();
+      if (tab === "eval") loadEvaluations();
     }
 
     function setRecTarget(category, label) {
@@ -808,6 +846,40 @@
       showSection("triageStep3");
     }
 
+    async function resolveUserRole(user) {
+      let role = user?.user_metadata?.role || selectedRole || "child";
+      if (sb && user?.id) {
+        try {
+          const { data } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
+          if (data?.role) role = data.role;
+        } catch (_) {}
+      }
+      currentUserRole = role;
+      applyRoleUI();
+    }
+
+    function applyRoleUI() {
+      const isClinician = isClinicianRole(currentUserRole);
+      const roleLabels = {
+        child: "👶 حساب طفل",
+        parent: "👪 حساب ولي أمر",
+        diagnostician: "📋 ممرض تشخيصي",
+        specialist: "🩺 أخصائي أرطوفونيا"
+      };
+
+      const hdrSub = document.getElementById("hdrSub");
+      if (hdrSub) {
+        hdrSub.textContent = `منصة متابعة النطق السحابية — ${roleLabels[currentUserRole] || currentUserRole}`;
+      }
+
+      document.getElementById("specialistEvalPanel")?.classList.toggle("hidden", !isClinician);
+
+      const childInput = document.getElementById("evalChildIdInput");
+      if (childInput && currentUser?.id && !childInput.value) {
+        childInput.value = currentUser.id;
+      }
+    }
+
     async function submitFullRegistration() {
       const msgEl = document.getElementById("authMsg");
       msgEl.textContent = "";
@@ -851,6 +923,7 @@
         msgEl.textContent = "تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجل الدخول.";
         return;
       }
+      await resolveUserRole(currentUser);
       showSection("appDashboard");
       switchNav("main");
     }
@@ -868,6 +941,7 @@
         return;
       }
       currentUser = data?.user || null;
+      await resolveUserRole(currentUser);
       showSection("appDashboard");
       switchNav("main");
     }
@@ -875,6 +949,8 @@
     async function signOutApp() {
       try { if (sb?.auth) await sb.auth.signOut(); } catch (_) {}
       currentUser = null;
+      currentUserRole = "child";
+      applyRoleUI();
       toggleMenu(false);
       showSection("loginBox");
     }
@@ -1091,6 +1167,126 @@
       await loadRecordings();
     }
 
+    function readLocalEvaluations() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_EVAL_KEY) || "[]"); }
+      catch (_) { return []; }
+    }
+
+    function writeLocalEvaluations(list) {
+      try { localStorage.setItem(LOCAL_EVAL_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    async function saveEvaluation() {
+      const statusEl = document.getElementById("evalSaveStatus");
+      const childId = (document.getElementById("evalChildIdInput")?.value || currentUser?.id || "").trim();
+      const mastered = Math.max(0, Math.min(28, Number(document.getElementById("evalMasteredInput")?.value) || 0));
+      const clinicalStatus = document.getElementById("evalStatusInput")?.value || "يحتاج تدريب";
+      const note = (document.getElementById("evalNoteInput")?.value || "").trim();
+
+      if (!note && mastered === 0) {
+        if (statusEl) statusEl.textContent = "اكتب ملاحظة أو حدّد عدد الحروف المتقنة.";
+        return;
+      }
+
+      const record = {
+        child_id: childId || "local_child",
+        specialist_id: currentUser?.id || null,
+        mastered_letters: mastered,
+        status: clinicalStatus,
+        note,
+        created_at: new Date().toISOString()
+      };
+
+      let savedCloud = false;
+      if (sb && currentUser?.id) {
+        const { error } = await sb.from("evaluations").insert(record);
+        if (!error) {
+          savedCloud = true;
+        } else if (statusEl) {
+          statusEl.textContent = "تعذر الحفظ السحابي (حُفظ محلياً): " + error.message;
+        }
+      }
+
+      if (!savedCloud) {
+        const localList = readLocalEvaluations();
+        localList.unshift({ id: "local_eval_" + Date.now(), isLocal: true, ...record });
+        writeLocalEvaluations(localList);
+        if (statusEl) statusEl.textContent = "تم حفظ التقييم محلياً ✅";
+      } else if (statusEl) {
+        statusEl.textContent = "تم حفظ التقييم في السحابة ✅";
+      }
+
+      document.getElementById("evalNoteInput").value = "";
+      await loadEvaluations();
+    }
+
+    async function loadEvaluations() {
+      const box = document.getElementById("childEvaluationsBox");
+      const histBox = document.getElementById("specialistEvalHistory");
+      const progressText = document.getElementById("progressText");
+      const progressBar = document.getElementById("progressBar");
+      if (!box) return;
+
+      const targetChildId = (document.getElementById("evalChildIdInput")?.value || currentUser?.id || "").trim();
+      const list = [];
+
+      if (sb && currentUser?.id) {
+        try {
+          const query = sb.from("evaluations").select("*").order("created_at", { ascending: false });
+          const { data, error } = targetChildId ? await query.eq("child_id", targetChildId) : await query;
+          if (!error && Array.isArray(data)) {
+            data.forEach((row) => list.push({ ...row, isLocal: false }));
+          }
+        } catch (_) {}
+      }
+
+      const localRows = readLocalEvaluations().filter((r) => !targetChildId || r.child_id === targetChildId);
+      const merged = [...list, ...localRows];
+
+      if (merged.length) {
+        const latest = merged[0];
+        const mastered = Math.max(0, Math.min(28, Number(latest.mastered_letters) || 0));
+        const pct = Math.round((mastered / 28) * 100);
+        if (progressText) progressText.textContent = `نسبة الإتقان: ${pct}% (${mastered}/28) — ${latest.status || ""}`;
+        if (progressBar) progressBar.style.width = pct + "%";
+
+        box.innerHTML = merged.map((ev) => `
+          <div class="rec-item">
+            <div class="rec-row">
+              <div>
+                <strong>${escapeHtml(ev.status || "تقييم")}</strong>
+                <span class="badge b-ok" style="margin-right:6px;">${Number(ev.mastered_letters) || 0}/28</span>
+                <div class="rec-meta">${ev.created_at ? new Date(ev.created_at).toLocaleString("ar-DZ") : ""}</div>
+              </div>
+              ${isClinicianRole(currentUserRole) ? `<button type="button" class="btn-danger btn-sm" onclick="deleteEvaluation('${escapeHtml(String(ev.id))}', ${Boolean(ev.isLocal)})">🗑️ حذف</button>` : ""}
+            </div>
+            <p style="margin:8px 0 0;">${escapeHtml(ev.note || "بدون ملاحظة")}</p>
+          </div>
+        `).join("");
+      } else {
+        if (progressText) progressText.textContent = "نسبة الإتقان: 0% (0/28)";
+        if (progressBar) progressBar.style.width = "0%";
+        box.innerHTML = `<p style="color:var(--muted);">لم يضف الأخصائي تقييماً بعد.</p>`;
+      }
+
+      if (histBox && isClinicianRole(currentUserRole)) {
+        histBox.innerHTML = `<div class="rec-meta">عدد التقييمات المسجلة: ${merged.length}</div>`;
+      }
+    }
+
+    async function deleteEvaluation(id, isLocal) {
+      if (!confirm("هل تريد حذف هذا التقييم؟")) return;
+      if (isLocal) {
+        writeLocalEvaluations(readLocalEvaluations().filter((r) => String(r.id) !== String(id)));
+        await loadEvaluations();
+        return;
+      }
+      if (sb) {
+        await sb.from("evaluations").delete().eq("id", id);
+        await loadEvaluations();
+      }
+    }
+
     function hideSplash() {
       if (splashDismissed) return;
       splashDismissed = true;
@@ -1129,6 +1325,7 @@
             const { data } = await Promise.race([sessionPromise, timeoutPromise]);
             if (data?.session?.user) {
               currentUser = data.session.user;
+              await resolveUserRole(currentUser);
               showSection("appDashboard");
               switchNav("main");
               return;
