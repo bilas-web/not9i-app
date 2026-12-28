@@ -95,140 +95,68 @@
     .btn-sm { padding: 7px 11px; font-size: 0.85rem; border-radius: 9px; }
     .error-text { color: var(--danger); font-size: 0.9rem; margin-top: 10px; text-align: center; min-height: 20px; }
 
-    .menu-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.35);
-      z-index: 90;
-    }
+    .menu-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 90; }
     .menu-panel {
-      position: fixed;
-      right: -300px;
-      top: 0;
-      width: 280px;
-      height: 100%;
-      background: #fff;
-      z-index: 100;
-      box-shadow: -5px 0 20px rgba(0,0,0,0.15);
+      position: fixed; right: -300px; top: 0; width: 280px; height: 100%;
+      background: #fff; z-index: 100; box-shadow: -5px 0 20px rgba(0,0,0,0.15);
       transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 20px;
     }
     .menu-panel.open { right: 0; }
     .menu-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
-    .menu-body { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; flex-grow: 1; overflow-y: auto; }
-    .menu-item { text-align: right; padding: 12px 15px; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--text); background: transparent; transition: 0.15s; width: 100%; display: flex; align-items: center; gap: 10px; }
+    .menu-body { display: flex; flex-direction: column; gap: 6px; margin-top: 15px; flex-grow: 1; overflow-y: auto; }
+    .menu-item { text-align: right; padding: 11px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--text); background: transparent; transition: 0.15s; width: 100%; display: flex; align-items: center; gap: 10px; font-size: 0.93rem; }
     .menu-item:hover { background: var(--accent); }
     .menu-item.active { background: var(--primary); color: #fff; }
     .menu-footer { border-top: 1px solid var(--border); padding-top: 15px; }
-
     .hamburger-btn { font-size: 1.4rem; line-height: 1; padding: 5px 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
 
-    .letters-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .letter-btn {
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--text);
-    }
+    .letters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; margin-top: 10px; }
+    .letter-btn { background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 0; font-size: 1.25rem; font-weight: 800; color: var(--text); }
     .letter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .aac-tabs { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; overflow-x: auto; }
     .aac-tab-btn { background: none; border: none; padding: 7px 12px; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 600; white-space: nowrap; }
     .aac-tab-btn.active { background: var(--primary); color: #fff; }
 
-    .aac-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-      gap: 10px;
-    }
-    .aac-card {
-      border: 1px solid var(--border);
-      background: var(--accent);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-      cursor: pointer;
-    }
+    .aac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
+    .aac-card { border: 1px solid var(--border); background: var(--accent); border-radius: 14px; padding: 12px; text-align: center; cursor: pointer; user-select: none; }
     .aac-card.speaking { outline: 2.5px solid var(--primary); background: #d4ecec; }
-    .aac-card span { display: block; font-size: 1.7rem; margin-bottom: 4px; }
+    .aac-card span { display: block; font-size: 1.85rem; margin-bottom: 4px; }
     .aac-card img {
-      width: 68px;
-      height: 68px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto 6px;
-      border-radius: 10px;
-      mix-blend-mode: multiply;
+      width: 68px; height: 68px; object-fit: contain; display: block;
+      margin: 0 auto 6px; border-radius: 10px; mix-blend-mode: multiply;
     }
 
-    .rec-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
-    .rec-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      background: #FAFCFC;
+    .section-recorder {
+      margin-top: 16px; padding: 12px; border: 1px dashed var(--border);
+      border-radius: 12px; background: #FAFCFC;
     }
+    .rec-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .rec-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; background: #FAFCFC; }
+    .rec-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .rec-meta { font-size: 0.85rem; color: var(--muted); }
+
     .progress-wrap { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 8px 0; }
     .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
     .b-ok { background: #E4F5EC; color: var(--ok); }
     .hidden { display: none !important; }
 
     #splash-screen {
-      position: fixed;
-      inset: 0;
-      overflow: hidden;
+      position: fixed; inset: 0; overflow: hidden;
       background: radial-gradient(circle at center, #2F6F73 0%, #193B3E 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      z-index: 9999;
-      transition: opacity 0.35s ease;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; z-index: 9999; transition: opacity 0.35s ease;
     }
     .splash-letters-bg {
-      position: absolute;
-      inset: -25%;
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 16px;
-      transform: rotate(-14deg);
-      opacity: 0.14;
-      pointer-events: none;
-      user-select: none;
+      position: absolute; inset: -25%; display: grid; grid-template-columns: repeat(8, 1fr);
+      gap: 16px; transform: rotate(-14deg); opacity: 0.14; pointer-events: none; user-select: none;
     }
-    .splash-letters-bg span {
-      font-size: clamp(1.8rem, 4vw, 3rem);
-      font-weight: 900;
-      color: #ffffff;
-      text-align: center;
-      line-height: 1.2;
-    }
+    .splash-letters-bg span { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 900; color: #fff; text-align: center; line-height: 1.2; }
     .splash-logo, .splash-title { position: relative; z-index: 2; }
     .splash-logo {
-      width: 120px;
-      height: 120px;
-      border-radius: 28px;
-      object-fit: cover;
+      width: 120px; height: 120px; border-radius: 28px; object-fit: cover;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
       animation: notqiSpinDouble 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
@@ -237,56 +165,17 @@
       50% { transform: rotate(360deg) scale(1.06); }
       100% { transform: rotate(720deg) scale(1); }
     }
-    .splash-title { margin: 0; font-size: 32px; color: #ffffff; font-weight: 800; letter-spacing: 0.5px; }
+    .splash-title { margin: 0; font-size: 32px; color: #fff; font-weight: 800; letter-spacing: 0.5px; }
     #splash-screen.hide { opacity: 0; pointer-events: none; }
 
-    .triage-wrap {
-      max-width: 820px;
-      margin: 18px auto;
-      background: linear-gradient(180deg, #FFFFFF 0%, #F7FBFA 100%);
-      border: 1px solid var(--border);
-      box-shadow: 0 14px 34px rgba(27, 46, 48, 0.08);
-    }
-    .triage-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .triage-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-      margin: 16px 0 18px;
-    }
-    .triage-card {
-      text-align: right;
-      background: #FFFFFF;
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 15px;
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease;
-    }
-    .triage-card.selected {
-      border-color: var(--primary);
-      background: linear-gradient(180deg, #E6F2F2 0%, #D9ECEC 100%);
-      box-shadow: 0 0 0 2px rgba(47, 111, 115, 0.22);
-    }
+    .triage-wrap { max-width: 820px; margin: 18px auto; background: linear-gradient(180deg, #FFFFFF 0%, #F7FBFA 100%); border: 1px solid var(--border); box-shadow: 0 14px 34px rgba(27, 46, 48, 0.08); }
+    .triage-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .triage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 16px 0 18px; }
+    .triage-card { text-align: right; background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 15px; cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease; }
+    .triage-card.selected { border-color: var(--primary); background: linear-gradient(180deg, #E6F2F2 0%, #D9ECEC 100%); box-shadow: 0 0 0 2px rgba(47, 111, 115, 0.22); }
     .triage-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .triage-emoji { font-size: 1.65rem; }
-    .triage-tag {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: var(--primary-dark);
-      border: 1px solid var(--border);
-    }
+    .triage-tag { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--accent); color: var(--primary-dark); border: 1px solid var(--border); }
     .triage-card strong { display: block; font-size: 1rem; margin-bottom: 4px; color: var(--text); }
     .triage-card small { display: block; color: var(--muted); line-height: 1.45; }
     .triage-footer { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 16px; }
@@ -321,8 +210,11 @@
         <button type="button" class="menu-item" id="menuNavLetters" onclick="switchNav('letters')"><span>🔤</span> تدريب الحروف (28)</button>
         <button type="button" class="menu-item" id="menuNavNumbers" onclick="switchNav('numbers')"><span>🔢</span> الأرقام الناطقة (1-30)</button>
         <button type="button" class="menu-item" id="menuNavAac" onclick="switchNav('aac')"><span>🗣️</span> بطاقات التواصل AAC</button>
-        <button type="button" class="menu-item" id="menuNavVocab" onclick="switchNav('vocab')"><span>🖼️</span> الأثاث والمأكولات</button>
-        <button type="button" class="menu-item" id="menuNavRecs" onclick="switchNav('recs')"><span>🎙️</span> التسجيل الصوتي</button>
+        <button type="button" class="menu-item" id="menuNavFurniture" onclick="switchNav('furniture')"><span>🛋️</span> الأثاث المنزلي</button>
+        <button type="button" class="menu-item" id="menuNavKitchenware" onclick="switchNav('kitchenware')"><span>🍽️</span> الأواني المنزلية</button>
+        <button type="button" class="menu-item" id="menuNavClothes" onclick="switchNav('clothes')"><span>👕</span> الألبسة</button>
+        <button type="button" class="menu-item" id="menuNavFood" onclick="switchNav('food')"><span>🍎</span> المأكولات والمشروبات</button>
+        <button type="button" class="menu-item" id="menuNavRecs" onclick="switchNav('recs')"><span>🎙️</span> التسجيلات المحفوظة</button>
         <button type="button" class="menu-item" id="menuNavEval" onclick="switchNav('eval')"><span>📊</span> التقييم والمتابعة</button>
       </div>
     </div>
@@ -439,8 +331,11 @@
             <button type="button" class="btn-outline" onclick="switchNav('letters')">🔤 تدريب الحروف (28)</button>
             <button type="button" class="btn-outline" onclick="switchNav('numbers')">🔢 الأرقام الناطقة (1-30)</button>
             <button type="button" class="btn-outline" onclick="switchNav('aac')">🗣️ بطاقات التواصل AAC</button>
-            <button type="button" class="btn-outline" onclick="switchNav('vocab')">🖼️ الأثاث والمأكولات</button>
-            <button type="button" class="btn-outline" onclick="switchNav('recs')">🎙️ التسجيل الصوتي</button>
+            <button type="button" class="btn-outline" onclick="switchNav('furniture')">🛋️ الأثاث المنزلي</button>
+            <button type="button" class="btn-outline" onclick="switchNav('kitchenware')">🍽️ الأواني المنزلية</button>
+            <button type="button" class="btn-outline" onclick="switchNav('clothes')">👕 الألبسة</button>
+            <button type="button" class="btn-outline" onclick="switchNav('food')">🍎 المأكولات والمشروبات</button>
+            <button type="button" class="btn-outline" onclick="switchNav('recs')">🎙️ التسجيلات المحفوظة</button>
             <button type="button" class="btn-outline" onclick="switchNav('eval')">📊 التقييم والمتابعة</button>
           </div>
         </div>
@@ -450,12 +345,14 @@
         <h3 style="margin-top:0;">تدريب الحروف الـ 28</h3>
         <p style="color:var(--muted); margin:0 0 8px;">الحرف المختار: <strong id="selectedLetterLabel">أ</strong></p>
         <div id="lettersGrid" class="letters-grid"></div>
+        <div id="recorderSlot_letters"></div>
       </div>
 
       <div class="card hidden" id="tabContent_numbers">
         <h3 style="margin-top:0;">الأرقام الناطقة (1 — 30)</h3>
-        <p style="color:var(--muted); margin:0 0 8px;">اضغط على الرقم للنطق الصوتي.</p>
+        <p style="color:var(--muted); margin:0 0 8px;">اضغط على الرقم للنطق الصوتي ثم سجّل صوتك.</p>
         <div id="numbersGrid" class="aac-grid"></div>
+        <div id="recorderSlot_numbers"></div>
       </div>
 
       <div class="card hidden" id="tabContent_aac">
@@ -466,26 +363,50 @@
           <button type="button" class="aac-tab-btn" onclick="renderAacCategory('social', this)">التفاعل الاجتماعي</button>
         </div>
         <div id="aacGrid" class="aac-grid"></div>
+        <div id="recorderSlot_aac"></div>
       </div>
 
-      <div class="card hidden" id="tabContent_vocab">
-        <h3 style="margin-top:0;">الأثاث المنزلي والمأكولات والمشروبات</h3>
-        <div class="aac-tabs">
-          <button type="button" class="aac-tab-btn active" onclick="renderVocabCategory('furniture', this)">أثاث منزلي</button>
-          <button type="button" class="aac-tab-btn" onclick="renderVocabCategory('food', this)">مأكولات ومشروبات</button>
-        </div>
-        <div id="vocabGrid" class="aac-grid"></div>
+      <div class="card hidden" id="tabContent_furniture">
+        <h3 style="margin-top:0;">الأثاث المنزلي</h3>
+        <p style="color:var(--muted); margin:0 0 10px;">اضغط على العنصر للنطق الصوتي ثم سجّل صوتك.</p>
+        <div id="furnitureGrid" class="aac-grid"></div>
+        <div id="recorderSlot_furniture"></div>
+      </div>
+
+      <div class="card hidden" id="tabContent_kitchenware">
+        <h3 style="margin-top:0;">الأواني المنزلية</h3>
+        <p style="color:var(--muted); margin:0 0 10px;">اضغط على الإناء للنطق الصوتي ثم سجّل صوتك.</p>
+        <div id="kitchenwareGrid" class="aac-grid"></div>
+        <div id="recorderSlot_kitchenware"></div>
+      </div>
+
+      <div class="card hidden" id="tabContent_clothes">
+        <h3 style="margin-top:0;">الألبسة</h3>
+        <p style="color:var(--muted); margin:0 0 10px;">اضغط على اللباس للنطق الصوتي ثم سجّل صوتك.</p>
+        <div id="clothesGrid" class="aac-grid"></div>
+        <div id="recorderSlot_clothes"></div>
+      </div>
+
+      <div class="card hidden" id="tabContent_food">
+        <h3 style="margin-top:0;">المأكولات والمشروبات</h3>
+        <p style="color:var(--muted); margin:0 0 10px;">اضغط على العنصر للنطق الصوتي ثم سجّل صوتك.</p>
+        <div id="foodGrid" class="aac-grid"></div>
+        <div id="recorderSlot_food"></div>
       </div>
 
       <div class="card hidden" id="tabContent_recs">
-        <h3 style="margin-top:0;">التسجيل الصوتي</h3>
-        <div class="rec-controls">
-          <button type="button" class="btn-primary btn-sm" style="width:auto;" id="recBtn" onclick="toggleRecording()">🎙️ سجّل صوتك</button>
-          <button type="button" class="btn-outline btn-sm" id="playPreviewBtn" onclick="playPreview()" disabled>▶️ استماع للمعاينة</button>
-          <button type="button" class="btn-outline btn-sm" id="uploadBtn" onclick="uploadRecording()" disabled>✅ حفظ التسجيل</button>
-          <span id="recStatus" style="color:var(--muted);">جاهز للتسجيل</span>
+        <h3 style="margin-top:0;">التسجيلات المحفوظة</h3>
+        <div class="aac-tabs" id="recsFilterTabs">
+          <button type="button" class="aac-tab-btn active" onclick="filterRecordings('all', this)">الكل</button>
+          <button type="button" class="aac-tab-btn" onclick="filterRecordings('letters', this)">الحروف</button>
+          <button type="button" class="aac-tab-btn" onclick="filterRecordings('numbers', this)">الأرقام</button>
+          <button type="button" class="aac-tab-btn" onclick="filterRecordings('aac', this)">AAC</button>
+          <button type="button" class="aac-tab-btn" onclick="filterRecordings('furniture', this)">الأثاث</button>
+          <button type="button" class="aac-tab-btn" onclick="filterRecordings('kitchenware', this)">الأواني</button>
+          <button type="button" class="aac-tab-btn" onclick="filterRecordings('clothes', this)">الألبسة</button>
+          <button type="button" class="aac-tab-btn" onclick="filterRecordings('food', this)">المأكولات</button>
         </div>
-        <div id="childRecordingsList" style="margin-top:15px;"></div>
+        <div id="childRecordingsList" style="margin-top:12px;">جاري التحميل...</div>
       </div>
 
       <div class="card hidden" id="tabContent_eval">
@@ -501,6 +422,7 @@
     const SUPABASE_URL = "https://yfkegqbhjijfkjgqsmuz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_FijF8b7L-5louSTTF9WHlQ_JpjwVZjO";
     const AUDIO_BUCKET = "recordings";
+    const LOCAL_REC_KEY = "notqi_local_recordings_v1";
 
     const sb = (window.supabase && window.supabase.createClient)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -560,22 +482,41 @@
         { img: "./assets/bed.png", icon: "🛏️", text: "سرير" },
         { img: "./assets/window.png", icon: "🪟", text: "نافذة" },
         { img: "./assets/mirror.png", icon: "🪞", text: "مرآة" },
-        { img: "./assets/table.png", icon: "​​❌​", text: "طاولة" },
-        { img: "./assets/port.png", icon: "🚪​", text: "باب" },
-        { img: "./assets/khzana.png", icon: "​​❌​", text: "خزانة" },
-        { img: "./assets/zarbia.png", icon: "​​❌​", text: "سجادة" },
+        { img: "./assets/table.png", icon: "🪑", text: "طاولة" },
+        { img: "./assets/port.png", icon: "🚪", text: "باب" },
+        { img: "./assets/khzana.png", icon: "🗄️", text: "خزانة" },
+        { img: "./assets/zarbia.png", icon: "🧶", text: "سجادة" },
         { img: "./assets/machinalavi.png", icon: "🫧", text: "غسالة" },
-        { img: "./assets/micrount.png", icon: "🥣", text: "ميكروويف"},
-        { img: "./assets/arika.png", icon: "​​❌​", text: "أريكة" },
-        { img: "./assets/bleuarika.png", icon: "​​❌​", text: "أريكة زرقاء" },
-        { img: "./assets/tv.png", icon: "​📺​", text: "تلفاز" },
-        { img: "./assets/refrigerator.png", icon: "​​❌​", text: "ثلاجة" },
-        { img: "./assets/redchair.png", icon: "​​❌​", text: "كرسي أحمر" },
+        { img: "./assets/micrount.png", icon: "🥣", text: "ميكروويف" },
+        { img: "./assets/arika.png", icon: "🛋️", text: "أريكة" },
+        { img: "./assets/bleuarika.png", icon: "🛋️", text: "أريكة زرقاء" },
+        { img: "./assets/tv.png", icon: "📺", text: "تلفاز" },
+        { img: "./assets/refrigerator.png", icon: "🧊", text: "ثلاجة" },
+        { img: "./assets/redchair.png", icon: "🪑", text: "كرسي أحمر" },
         { img: "./assets/desck.png", icon: "🗄️", text: "مكتب" },
-        { img: "./assets/phone.png", icon: "​​📱​", text: "هاتف محمول" },
-        { img: "./assets/fixphone.png", icon: "​​☎️​", text: "هاتف ثابت" },
-        { img: "./assets/laptop.png", icon: "​​💻​", text: "حاسوب"}
-        
+        { img: "./assets/phone.png", icon: "📱", text: "هاتف محمول" },
+        { img: "./assets/fixphone.png", icon: "☎️", text: "هاتف ثابت" },
+        { img: "./assets/laptop.png", icon: "💻", text: "حاسوب" }
+      ],
+      kitchenware: [
+        { img: "./assets/plate.png", icon: "🍽️", text: "صحن" },
+        { img: "./assets/spoon.png", icon: "🥄", text: "ملعقة" },
+        { img: "./assets/fork.png", icon: "🍴", text: "شوكة" },
+        { img: "./assets/knife.png", icon: "🔪", text: "سكين" },
+        { img: "./assets/cup.png", icon: "🥛", text: "كأس" },
+        { img: "./assets/pot.png", icon: "🍲", text: "قدر" },
+        { img: "./assets/pan.png", icon: "🍳", text: "مقلاة" },
+        { img: "./assets/kettle.png", icon: "🫖", text: "إبريق" }
+      ],
+      clothes: [
+        { img: "./assets/shirt.png", icon: "👕", text: "قميص" },
+        { img: "./assets/pants.png", icon: "👖", text: "سروال" },
+        { img: "./assets/jacket.png", icon: "🧥", text: "معطف" },
+        { img: "./assets/dress.png", icon: "👗", text: "فستان" },
+        { img: "./assets/shoes.png", icon: "👟", text: "حذاء" },
+        { img: "./assets/socks.png", icon: "🧦", text: "جوارب" },
+        { img: "./assets/hat.png", icon: "🧢", text: "قبعة" },
+        { img: "./assets/gloves.png", icon: "🧤", text: "قفازات" }
       ],
       food: [
         { img: "./assets/cheese.png", icon: "🧀", text: "جبن" },
@@ -584,6 +525,16 @@
         { img: "./assets/apple.png", icon: "🍎", text: "تفاحة" },
         { img: "./assets/milk.png", icon: "🥛", text: "حليب" }
       ]
+    };
+
+     const CAT_NAMES = {
+      letters: "الحروف",
+      numbers: "الأرقام",
+      aac: "AAC",
+      furniture: "الأثاث المنزلي",
+      kitchenware: "الأواني المنزلية",
+      clothes: "الألبسة",
+      food: "المأكولات والمشروبات"
     };
 
     const selectedProblems = new Set();
@@ -595,7 +546,59 @@
     let recordedBlob = null;
     let recordedMime = "audio/webm";
     let previewUrl = null;
+    let previewAudioEl = null;
     let splashDismissed = false;
+    let activeRecContext = { category: "letters", label: "حرف أ" };
+    let allRecordingsCache = [];
+    let activeRecFilter = "all";
+
+    let cachedArVoice = null;
+    let speechWarmedUp = false;
+
+    function loadArabicVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+      cachedArVoice =
+        voices.find((v) => /ar-DZ/i.test(v.lang)) ||
+        voices.find((v) => /ar-SA/i.test(v.lang)) ||
+        voices.find((v) => /^ar/i.test(v.lang)) ||
+        null;
+    }
+
+    function warmUpSpeech() {
+      if (speechWarmedUp || !("speechSynthesis" in window)) return;
+      speechWarmedUp = true;
+      loadArabicVoice();
+      try {
+        const silent = new SpeechSynthesisUtterance("");
+        silent.volume = 0;
+        silent.rate = 10;
+        window.speechSynthesis.speak(silent);
+      } catch (_) {}
+    }
+
+    function speakText(text, cardId) {
+      const cardEl = cardId ? document.getElementById(cardId) : null;
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      } catch (_) {}
+
+      const utter = new SpeechSynthesisUtterance(text);
+      if (cachedArVoice) {
+        utter.voice = cachedArVoice;
+        utter.lang = cachedArVoice.lang;
+      } else {
+        utter.lang = "ar-SA";
+      }
+      utter.rate = 0.94;
+      utter.onstart = () => cardEl?.classList.add("speaking");
+      utter.onend = () => cardEl?.classList.remove("speaking");
+      utter.onerror = () => cardEl?.classList.remove("speaking");
+      window.speechSynthesis.speak(utter);
+    }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (m) => ({
@@ -631,15 +634,87 @@
     }
 
     function switchNav(tab) {
-      ["main", "letters", "numbers", "aac", "vocab", "recs", "eval"].forEach((t) => {
+      ["main", "letters", "numbers", "aac", "furniture", "kitchenware", "clothes", "food", "recs", "eval"].forEach((t) => {
         document.getElementById("tabContent_" + t)?.classList.toggle("hidden", t !== tab);
         const menuBtn = document.getElementById("menuNav" + t.charAt(0).toUpperCase() + t.slice(1));
         if (menuBtn) menuBtn.classList.toggle("active", t === tab);
       });
       toggleMenu(false);
+      if (tab === "recs") loadRecordings();
     }
 
-    function renderCardGrid(containerId, items, prefix) {
+    function setRecTarget(category, label) {
+      activeRecContext = { category, label };
+      document.querySelectorAll(`.rec-target-label[data-cat="${category}"]`).forEach((el) => {
+        el.textContent = label;
+      });
+    }
+
+    function mountRecorders() {
+      const slots = [
+        { id: "recorderSlot_letters", category: "letters", label: "حرف " + LETTERS[selectedLetterIndex] },
+        { id: "recorderSlot_numbers", category: "numbers", label: "رقم واحد" },
+        { id: "recorderSlot_aac", category: "aac", label: "AAC: أريد ماء" },
+        { id: "recorderSlot_furniture", category: "furniture", label: "الأثاث: كرسي" },
+        { id: "recorderSlot_kitchenware", category: "kitchenware", label: "الأواني: صحن" },
+        { id: "recorderSlot_clothes", category: "clothes", label: "الألبسة: قميص" },
+        { id: "recorderSlot_food", category: "food", label: "المأكولات: جبن" }
+      ];
+
+      slots.forEach((s) => {
+        const el = document.getElementById(s.id);
+        if (!el) return;
+        el.innerHTML = `
+          <div class="section-recorder">
+            <div style="font-weight:700;">
+              تسجيل العنصر: <span class="rec-target-label" data-cat="${s.category}">${escapeHtml(s.label)}</span>
+            </div>
+            <div class="rec-controls">
+              <button type="button" class="btn-primary btn-sm rec-toggle-btn" style="width:auto;" onclick="startSectionRecording('${s.category}')">🎙️ تسجيل</button>
+              <button type="button" class="btn-outline btn-sm rec-preview-btn" onclick="playPreview()" disabled>▶️ معاينة</button>
+              <button type="button" class="btn-outline btn-sm rec-save-btn" onclick="uploadRecording()" disabled>💾 حفظ</button>
+              <button type="button" class="btn-danger btn-sm rec-clear-btn" onclick="clearPreview()" disabled>🗑️ حذف</button>
+              <span class="rec-status-text" style="color:var(--muted); font-size:0.86rem;">جاهز</span>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function syncRecUI(statusText = "") {
+      const isRecording = mediaRecorder && mediaRecorder.state === "recording";
+      const hasPreview = Boolean(recordedBlob && previewUrl);
+
+      document.querySelectorAll(".section-recorder").forEach((box) => {
+        const toggleBtn = box.querySelector(".rec-toggle-btn");
+        const previewBtn = box.querySelector(".rec-preview-btn");
+        const saveBtn = box.querySelector(".rec-save-btn");
+        const clearBtn = box.querySelector(".rec-clear-btn");
+        const st = box.querySelector(".rec-status-text");
+
+        if (toggleBtn) toggleBtn.textContent = isRecording ? "⏹️ إيقاف" : "🎙️ تسجيل";
+        if (previewBtn) previewBtn.disabled = !hasPreview;
+        if (saveBtn) saveBtn.disabled = !hasPreview;
+        if (clearBtn) clearBtn.disabled = !hasPreview;
+        if (st && statusText) st.textContent = statusText;
+      });
+    }
+
+    function clearPreview() {
+      if (previewAudioEl) {
+        previewAudioEl.pause();
+        previewAudioEl = null;
+      }
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+      recordedBlob = null;
+      audioChunks = [];
+      syncRecUI("تم حذف التسجيل المؤقت.");
+    }
+
+    function renderCardGrid(containerId, items, prefix, category, labelPrefix) {
       const el = document.getElementById(containerId);
       if (!el) return;
       el.innerHTML = "";
@@ -651,7 +726,11 @@
           ? `<img src="${escapeHtml(c.img)}" alt="${escapeHtml(c.text)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><span style="display:none;">${escapeHtml(c.icon || "")}</span>`
           : `<span>${escapeHtml(c.icon || "")}</span>`;
         div.innerHTML = `${mediaHtml}<strong>${escapeHtml(c.text)}</strong>`;
-        div.onclick = () => speakText(c.text, div.id);
+        div.onclick = () => {
+          warmUpSpeech();
+          setRecTarget(category, labelPrefix + c.text);
+          speakText(c.text, div.id);
+        };
         el.appendChild(div);
       });
     }
@@ -659,13 +738,7 @@
     function renderAacCategory(cat, btn) {
       document.querySelectorAll("#tabContent_aac .aac-tab-btn").forEach((b) => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
-      renderCardGrid("aacGrid", AAC_MAP[cat] || [], "aac_" + cat);
-    }
-
-    function renderVocabCategory(cat, btn) {
-      document.querySelectorAll("#tabContent_vocab .aac-tab-btn").forEach((b) => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      renderCardGrid("vocabGrid", AAC_MAP[cat] || [], "vocab_" + cat);
+      renderCardGrid("aacGrid", AAC_MAP[cat] || [], "aac_" + cat, "aac", "AAC: ");
     }
 
     function initUI() {
@@ -696,17 +769,23 @@
         btn.id = "letterBtn_" + i;
         btn.textContent = letter;
         btn.onclick = () => {
+          warmUpSpeech();
           selectedLetterIndex = i;
           document.getElementById("selectedLetterLabel").textContent = letter;
           document.querySelectorAll("#lettersGrid .letter-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
+          setRecTarget("letters", "حرف " + letter);
           speakText("حرف " + letter, btn.id);
         };
         lettersGrid.appendChild(btn);
       });
 
-      renderCardGrid("numbersGrid", NUMBER_CARDS, "numCard");
+      renderCardGrid("numbersGrid", NUMBER_CARDS, "numCard", "numbers", "رقم ");
       renderAacCategory("needs", document.querySelector("#tabContent_aac .aac-tab-btn"));
-      renderVocabCategory("furniture", document.querySelector("#tabContent_vocab .aac-tab-btn"));
+      renderCardGrid("furnitureGrid", AAC_MAP.furniture, "furn", "furniture", "الأثاث: ");
+      renderCardGrid("kitchenwareGrid", AAC_MAP.kitchenware, "kitch", "kitchenware", "الأواني: ");
+      renderCardGrid("clothesGrid", AAC_MAP.clothes, "cloth", "clothes", "الألبسة: ");
+      renderCardGrid("foodGrid", AAC_MAP.food, "food", "food", "المأكولات: ");
+      mountRecorders();
     }
 
     function setRole(role) {
@@ -765,9 +844,7 @@
         return;
       }
       if (data?.user) {
-        try {
-          await sb.from("profiles").upsert({ id: data.user.id, ...profileMeta });
-        } catch (_) {}
+        try { await sb.from("profiles").upsert({ id: data.user.id, ...profileMeta }); } catch (_) {}
         currentUser = data.user;
       }
       if (!data?.session) {
@@ -796,45 +873,34 @@
     }
 
     async function signOutApp() {
-      try {
-        if (sb?.auth) await sb.auth.signOut();
-      } catch (_) {}
+      try { if (sb?.auth) await sb.auth.signOut(); } catch (_) {}
       currentUser = null;
       toggleMenu(false);
       showSection("loginBox");
     }
 
-    function speakText(text, cardId) {
-      const cardEl = cardId ? document.getElementById(cardId) : null;
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices() || [];
-      const arVoice = voices.find((v) => /ar-DZ|ar-SA|^ar/i.test(v.lang));
-      if (arVoice) {
-        utter.voice = arVoice;
-        utter.lang = arVoice.lang;
-      } else {
-        utter.lang = "ar-SA";
+    async function startSectionRecording(category) {
+      if (activeRecContext.category !== category) {
+        const fallback = {
+          letters: "حرف " + LETTERS[selectedLetterIndex],
+          numbers: "رقم واحد",
+          aac: "AAC: أريد ماء",
+          furniture: "الأثاث: كرسي",
+          kitchenware: "الأواني: صحن",
+          clothes: "الألبسة: قميص",
+          food: "المأكولات: جبن"
+        }[category] || category;
+        setRecTarget(category, fallback);
       }
-      utter.rate = 0.92;
-      utter.onstart = () => cardEl?.classList.add("speaking");
-      utter.onend = () => cardEl?.classList.remove("speaking");
-      utter.onerror = () => cardEl?.classList.remove("speaking");
-      window.speechSynthesis.speak(utter);
-    }
 
-    async function toggleRecording() {
-      const recBtn = document.getElementById("recBtn");
-      const statusEl = document.getElementById("recStatus");
       if (mediaRecorder && mediaRecorder.state === "recording") {
         mediaRecorder.stop();
-        recBtn.textContent = "🎙️ سجّل صوتك";
         return;
       }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
+        recordedBlob = null;
         recordedMime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
         mediaRecorder = new MediaRecorder(stream, { mimeType: recordedMime });
         mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
@@ -843,47 +909,186 @@
           recordedBlob = new Blob(audioChunks, { type: recordedMime });
           if (previewUrl) URL.revokeObjectURL(previewUrl);
           previewUrl = URL.createObjectURL(recordedBlob);
-          document.getElementById("playPreviewBtn").disabled = false;
-          document.getElementById("uploadBtn").disabled = false;
-          statusEl.textContent = "جاهز للاستماع أو الحفظ.";
+          syncRecUI("المعاينة جاهزة — احفظ أو احذف");
         };
         mediaRecorder.start();
-        recBtn.textContent = "⏹️ إيقاف التسجيل";
-        statusEl.textContent = "جاري التسجيل...";
+        syncRecUI("جاري التسجيل...");
       } catch (_) {
-        statusEl.textContent = "تعذر الوصول للميكروفون.";
+        syncRecUI("تعذر الوصول للميكروفون.");
       }
     }
 
     function playPreview() {
-      if (previewUrl) new Audio(previewUrl).play();
+      if (!previewUrl) return;
+      if (previewAudioEl) previewAudioEl.pause();
+      previewAudioEl = new Audio(previewUrl);
+      previewAudioEl.play();
+    }
+
+    function readLocalRecordings() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_REC_KEY) || "[]"); }
+      catch (_) { return []; }
+    }
+
+    function writeLocalRecordings(list) {
+      try { localStorage.setItem(LOCAL_REC_KEY, JSON.stringify(list)); } catch (_) {}
     }
 
     async function uploadRecording() {
-      const statusEl = document.getElementById("recStatus");
-      if (!recordedBlob || !currentUser || !sb) {
-        statusEl.textContent = "سجّل الدخول أولاً ثم سجّل صوتاً.";
+      if (!recordedBlob) {
+        syncRecUI("سجّل صوتاً أولاً.");
         return;
       }
       const ext = recordedMime.includes("mp4") ? "m4a" : "webm";
-      const filePath = `${currentUser.id}/${Date.now()}_${selectedLetterIndex}.${ext}`;
-      const { error: uploadError } = await sb.storage.from(AUDIO_BUCKET).upload(filePath, recordedBlob, { contentType: recordedMime });
-      if (uploadError) {
-        statusEl.textContent = "فشل رفع الملف: " + uploadError.message;
+      const recordId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+      if (currentUser && sb) {
+        const filePath = `${currentUser.id}/${recordId}.${ext}`;
+        const { error: uploadError } = await sb.storage.from(AUDIO_BUCKET).upload(filePath, recordedBlob, { contentType: recordedMime });
+        if (uploadError) {
+          syncRecUI("فشل الرفع: " + uploadError.message);
+          return;
+        }
+        const payload = {
+          child_id: currentUser.id,
+          letter: activeRecContext.label,
+          category: activeRecContext.category,
+          storage_path: filePath
+        };
+        let { error: insertError } = await sb.from("recordings").insert(payload);
+        if (insertError && /category/i.test(insertError.message)) {
+          ({ error: insertError } = await sb.from("recordings").insert({
+            child_id: currentUser.id,
+            letter: activeRecContext.label,
+            storage_path: filePath
+          }));
+        }
+        if (insertError) {
+          syncRecUI("تم الرفع لكن تعذر حفظ السجل: " + insertError.message);
+          return;
+        }
+      } else {
+        const reader = new FileReader();
+        const dataUrl = await new Promise((resolve) => {
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(recordedBlob);
+        });
+        const localList = readLocalRecordings();
+        localList.unshift({
+          id: "local_" + recordId,
+          isLocal: true,
+          category: activeRecContext.category,
+          letter: activeRecContext.label,
+          created_at: new Date().toISOString(),
+          audioUrl: dataUrl
+        });
+        writeLocalRecordings(localList);
+      }
+
+      clearPreview();
+      syncRecUI("تم الحفظ بنجاح ✅");
+      await loadRecordings();
+    }
+
+    function inferCategoryFromLabel(label = "") {
+      if (label.startsWith("حرف ")) return "letters";
+      if (label.startsWith("رقم ")) return "numbers";
+      if (label.startsWith("AAC:")) return "aac";
+      if (label.startsWith("الأثاث:")) return "furniture";
+      if (label.startsWith("الأواني:")) return "kitchenware";
+      if (label.startsWith("الألبسة:")) return "clothes";
+      if (label.startsWith("المأكولات:")) return "food";
+      return "letters";
+    }
+
+    async function loadRecordings() {
+      const box = document.getElementById("childRecordingsList");
+      if (!box) return;
+      box.innerHTML = "جاري تحميل التسجيلات...";
+
+      const items = [];
+      if (currentUser && sb) {
+        const { data, error } = await sb
+          .from("recordings")
+          .select("*")
+          .eq("child_id", currentUser.id)
+          .order("created_at", { ascending: false });
+
+        if (!error && Array.isArray(data)) {
+          for (const row of data) {
+            let audioUrl = "";
+            if (row.storage_path) {
+              const { data: signed } = await sb.storage.from(AUDIO_BUCKET).createSignedUrl(row.storage_path, 3600);
+              audioUrl = signed?.signedUrl || "";
+            }
+            items.push({
+              ...row,
+              isLocal: false,
+              category: row.category || inferCategoryFromLabel(row.letter),
+              audioUrl
+            });
+          }
+        }
+      }
+
+      allRecordingsCache = [...items, ...readLocalRecordings()];
+      renderRecordingsList();
+    }
+
+    function filterRecordings(cat, btn) {
+      activeRecFilter = cat;
+      document.querySelectorAll("#recsFilterTabs .aac-tab-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderRecordingsList();
+    }
+
+    function renderRecordingsList() {
+      const box = document.getElementById("childRecordingsList");
+      if (!box) return;
+
+      const filtered = activeRecFilter === "all"
+        ? allRecordingsCache
+        : allRecordingsCache.filter((r) => r.category === activeRecFilter);
+
+      if (!filtered.length) {
+        box.innerHTML = `<p style="color:var(--muted);">لا توجد تسجيلات في هذا القسم حالياً.</p>`;
         return;
       }
-      const { error: insertError } = await sb.from("recordings").insert({
-        child_id: currentUser.id,
-        letter: LETTERS[selectedLetterIndex],
-        storage_path: filePath
-      });
-      if (insertError) {
-        statusEl.textContent = "تم الرفع لكن تعذر حفظ السجل: " + insertError.message;
+
+      box.innerHTML = filtered.map((r) => `
+        <div class="rec-item">
+          <div class="rec-row">
+            <div>
+              <strong>${escapeHtml(r.letter || "تسجيل")}</strong>
+              <span class="badge b-ok" style="margin-right:6px;">${escapeHtml(CAT_NAMES[r.category] || "عام")}</span>
+              <div class="rec-meta">${r.created_at ? new Date(r.created_at).toLocaleString("ar-DZ") : ""}</div>
+            </div>
+            <button type="button" class="btn-danger btn-sm" onclick="deleteRecording('${escapeHtml(String(r.id))}', '${escapeHtml(r.storage_path || "")}', ${Boolean(r.isLocal)})">🗑️ حذف</button>
+          </div>
+          ${r.audioUrl ? `<audio controls src="${escapeHtml(r.audioUrl)}" style="width:100%; margin-top:10px;"></audio>` : `<div class="rec-meta" style="margin-top:8px;">تعذر توليد رابط الصوت.</div>`}
+        </div>
+      `).join("");
+    }
+
+    async function deleteRecording(id, storagePath, isLocal) {
+      if (!confirm("هل تريد حذف هذا التسجيل نهائياً؟")) return;
+
+      if (isLocal) {
+        const next = readLocalRecordings().filter((r) => String(r.id) !== String(id));
+        writeLocalRecordings(next);
+        allRecordingsCache = allRecordingsCache.filter((r) => String(r.id) !== String(id));
+        renderRecordingsList();
         return;
       }
-      recordedBlob = null;
-      document.getElementById("uploadBtn").disabled = true;
-      statusEl.textContent = "تم الحفظ بنجاح ✅";
+
+      if (!sb) return;
+      if (storagePath) await sb.storage.from(AUDIO_BUCKET).remove([storagePath]);
+      const { error } = await sb.from("recordings").delete().eq("id", id);
+      if (error) {
+        alert("تعذر حذف التسجيل: " + error.message);
+        return;
+      }
+      await loadRecordings();
     }
 
     function hideSplash() {
@@ -897,6 +1102,12 @@
 
     buildSplashLetters();
     initUI();
+
+    if ("speechSynthesis" in window) {
+      loadArabicVoice();
+      window.speechSynthesis.addEventListener("voiceschanged", loadArabicVoice);
+    }
+    document.addEventListener("pointerdown", warmUpSpeech, { once: true });
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
