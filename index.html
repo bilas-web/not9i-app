@@ -84,6 +84,7 @@
     }
     .auth-box { max-width: 460px; margin: 26px auto; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .field { margin-bottom: 12px; }
     label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     input, textarea, select {
@@ -129,39 +130,20 @@
     .hamburger-btn { font-size: 1.4rem; line-height: 1; padding: 5px 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
 
     .inbox-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: 120;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+      z-index: 120; display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .inbox-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 560px;
-      max-height: 82vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 560px; max-height: 82vh;
+      display: flex; flex-direction: column; overflow: hidden;
       box-shadow: 0 18px 40px rgba(0,0,0,0.22);
     }
     .inbox-head {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--accent);
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; background: var(--accent);
     }
-    .inbox-body {
-      padding: 14px 18px;
-      overflow-y: auto;
-    }
+    .inbox-body { padding: 14px 18px; overflow-y: auto; }
 
     .letters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; margin-top: 10px; }
     .letter-btn { background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 0; font-size: 1.25rem; font-weight: 800; color: var(--text); }
@@ -188,6 +170,42 @@
     .rec-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; background: #FAFCFC; }
     .rec-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .rec-meta { font-size: 0.85rem; color: var(--muted); }
+
+    /* بطاقات الأطفال العريضة للأخصائي */
+    .patients-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .patient-tile {
+      text-align: right;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+    .patient-tile:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .patient-tile.selected {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, #E6F2F2 0%, #D9ECEC 100%);
+      box-shadow: 0 0 0 2px rgba(47, 111, 115, 0.22);
+    }
+    .patient-avatar { font-size: 2rem; margin-bottom: 6px; display: block; }
+    .patient-tile strong { display: block; font-size: 1.08rem; margin-bottom: 4px; }
+    .patient-tile small { display: block; color: var(--muted); line-height: 1.45; }
+
+    .patient-dossier {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #FAFCFC;
+      padding: 16px;
+    }
+    .dossier-group { margin-top: 14px; }
+    .dossier-group h5 { margin: 0 0 8px; color: var(--primary-dark); font-size: 0.98rem; }
 
     .progress-wrap { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 8px 0; }
     .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
@@ -345,10 +363,9 @@
         <h2 style="margin:0;">إنشاء حساب الدخول</h2>
         <span class="badge b-ok">الخطوة 3 من 3</span>
       </div>
-      <div class="grid-2 field" id="roleSelector">
+      <div class="grid-3 field" id="roleSelector">
         <button type="button" class="btn-outline active" id="roleChildBtn" onclick="setRole('child')">👶 طفل</button>
         <button type="button" class="btn-outline" id="roleParentBtn" onclick="setRole('parent')">👪 ولي أمر</button>
-        <button type="button" class="btn-outline" id="roleDiagBtn" onclick="setRole('diagnostician')">📋 ممرض تشخيصي</button>
         <button type="button" class="btn-outline" id="roleSpecBtn" onclick="setRole('specialist')">🩺 أخصائي</button>
       </div>
       <div class="field">
@@ -481,54 +498,54 @@
         <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
         <div id="childEvaluationsBox" style="color:var(--muted);">لم يضف الأخصائي تقييماً بعد.</div>
 
-        <div id="specialistRosterBox" class="section-recorder hidden" style="margin-top:16px;">
-          <div class="rec-row" style="margin-bottom:10px;">
-            <h4 style="margin:0;">قائمة الأطفال المتابعين</h4>
-            <button type="button" class="btn-outline btn-sm" onclick="loadChildrenRoster()">🔄 تحديث القائمة</button>
+        <!-- واجهة الأخصائي العريضة بالبطاقات -->
+        <div id="specialistWorkspace" class="hidden" style="margin-top:18px;">
+          <div class="rec-row">
+            <h4 style="margin:0;">ملفات الأطفال (اضغط على طفل لفتح تسجيلاته وتقييمه)</h4>
+            <button type="button" class="btn-outline btn-sm" onclick="loadChildrenRoster()">🔄 تحديث</button>
           </div>
-          <div class="grid-2">
-            <div class="field">
-              <label>اختر الطفل</label>
-              <select id="specialistChildSelect" onchange="onSelectChildFromRoster(this.value)">
-                <option value="">— اختر طفلاً —</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>أو أدخل معرّف الطفل يدوياً (Child ID)</label>
-              <input type="text" id="evalChildIdInput" placeholder="UUID الطفل" onchange="onSelectChildFromRoster(this.value)" />
-            </div>
-          </div>
-          <div id="selectedChildSummary" class="rec-meta" style="padding:8px 10px; background:#fff; border:1px solid var(--border); border-radius:10px;">
-            لم يتم اختيار طفل بعد.
-          </div>
-        </div>
+          <div id="patientsTilesGrid" class="patients-grid"></div>
 
-        <div id="specialistEvalPanel" class="section-recorder hidden" style="margin-top:16px;">
-          <h4 style="margin:0 0 10px;">إرسال تقييم وملاحظة للطفل</h4>
-          <div class="grid-2">
-            <div class="field">
-              <label>عدد الحروف المتقنة (0 - 28)</label>
-              <input type="number" id="evalMasteredInput" min="0" max="28" value="0" />
+          <div id="patientDossierBox" class="patient-dossier hidden">
+            <div class="rec-row" style="border-bottom:1px solid var(--border); padding-bottom:10px;">
+              <div>
+                <strong id="dossierChildName" style="font-size:1.15rem;">—</strong>
+                <div id="dossierChildMeta" class="rec-meta"></div>
+              </div>
+              <span class="badge b-ok" id="dossierChildRecCount">0 تسجيل</span>
             </div>
-            <div class="field">
-              <label>الحالة السريرية</label>
-              <select id="evalStatusInput">
-                <option value="جيد">جيد</option>
-                <option value="يتحسن">يتحسن</option>
-                <option value="يحتاج تدريب">يحتاج تدريب</option>
-                <option value="يحتاج متابعة مكثفة">يحتاج متابعة مكثفة</option>
-              </select>
+
+            <!-- التقييم البسيط -->
+            <div style="margin-top:14px;">
+              <h5 style="margin:0 0 8px;">تقييم الطفل وإرسال الملاحظة</h5>
+              <div class="grid-2">
+                <div class="field">
+                  <label>الحالة</label>
+                  <select id="evalStatusInput">
+                    <option value="جيد">جيد</option>
+                    <option value="يتحسن">يتحسن</option>
+                    <option value="يحتاج تدريب">يحتاج تدريب</option>
+                    <option value="يحتاج متابعة مكثفة">يحتاج متابعة مكثفة</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>عدد الحروف المتقنة (0 - 28)</label>
+                  <input type="number" id="evalMasteredInput" min="0" max="28" value="0" />
+                </div>
+              </div>
+              <div class="field">
+                <label>ملاحظة للأهل والطفل</label>
+                <textarea id="evalNoteInput" rows="2" placeholder="مثال: نطق ممتاز للأرقام، نواصل التمرن على حرف الراء..."></textarea>
+              </div>
+              <div class="rec-controls" style="margin-top:0;">
+                <button type="button" class="btn-primary btn-sm" style="width:auto;" onclick="saveEvaluation()">📨 إرسال وحفظ</button>
+                <span id="evalSaveStatus" style="color:var(--muted); font-size:0.86rem;"></span>
+              </div>
             </div>
+
+            <!-- تسجيلات الطفل مقسّمة حسب المحاور -->
+            <div id="dossierRecordingsGroups"></div>
           </div>
-          <div class="field">
-            <label>ملاحظة الأخصائي / التوصيات</label>
-            <textarea id="evalNoteInput" rows="3" placeholder="اكتب ملاحظة حول مخارج الحروف، الطلاقة، أو التمارين المنزلية..."></textarea>
-          </div>
-          <div class="rec-controls" style="margin-top:0;">
-            <button type="button" class="btn-primary btn-sm" style="width:auto;" onclick="saveEvaluation()">📨 إرسال وحفظ للطفل</button>
-            <span id="evalSaveStatus" style="color:var(--muted); font-size:0.86rem;"></span>
-          </div>
-          <div id="specialistEvalHistory" style="margin-top:12px;"></div>
         </div>
       </div>
     </section>
@@ -645,6 +662,7 @@
       ]
     };
 
+    const CAT_ORDER = ["numbers", "letters", "aac", "furniture", "kitchenware", "clothes", "food"];
     const CAT_NAMES = {
       letters: "الحروف",
       numbers: "الأرقام",
@@ -979,7 +997,7 @@
 
     function setRole(role) {
       selectedRole = role;
-      const map = { child: "roleChildBtn", parent: "roleParentBtn", diagnostician: "roleDiagBtn", specialist: "roleSpecBtn" };
+      const map = { child: "roleChildBtn", parent: "roleParentBtn", specialist: "roleSpecBtn" };
       Object.entries(map).forEach(([k, id]) => {
         document.getElementById(id)?.classList.toggle("active", k === role);
       });
@@ -1015,7 +1033,6 @@
       const roleLabels = {
         child: "👶 حساب طفل",
         parent: "👪 حساب ولي أمر",
-        diagnostician: "📋 ممرض تشخيصي",
         specialist: "🩺 أخصائي أرطوفونيا"
       };
 
@@ -1024,24 +1041,19 @@
         hdrSub.textContent = `منصة متابعة النطق السحابية — ${roleLabels[currentUserRole] || currentUserRole}`;
       }
 
-      document.getElementById("specialistRosterBox")?.classList.toggle("hidden", !isClinician);
-      document.getElementById("specialistEvalPanel")?.classList.toggle("hidden", !isClinician);
+      document.getElementById("specialistWorkspace")?.classList.toggle("hidden", !isClinician);
+      document.querySelectorAll(".section-recorder").forEach((el) => el.classList.toggle("hidden", isClinician));
 
       if (!isClinician && currentUser?.id) {
         activeViewedChildId = currentUser.id;
-      }
-
-      const childInput = document.getElementById("evalChildIdInput");
-      if (childInput && currentUser?.id && !childInput.value) {
-        childInput.value = currentUser.id;
       }
 
       if (isClinician) loadChildrenRoster();
     }
 
     async function loadChildrenRoster() {
-      const selectEl = document.getElementById("specialistChildSelect");
-      if (!selectEl) return;
+      const grid = document.getElementById("patientsTilesGrid");
+      if (!grid) return;
 
       let rows = [];
       if (sb && currentUser?.id) {
@@ -1058,52 +1070,81 @@
       if (!rows.length && currentUser?.id) {
         rows = [{
           id: currentUser.id,
-          full_name: currentUser.user_metadata?.full_name || "حسابي الحالي",
+          full_name: currentUser.user_metadata?.full_name || "منذر",
           age: currentUser.user_metadata?.age || "",
-          diagnosis: currentUser.user_metadata?.diagnosis || ""
+          diagnosis: currentUser.user_metadata?.diagnosis || "ملف تجريبي"
         }];
       }
 
       childrenRosterCache = rows;
-      selectEl.innerHTML = `<option value="">— اختر طفلاً —</option>` + rows.map((c) => `
-        <option value="${escapeHtml(c.id)}">
-          ${escapeHtml(c.full_name || "طفل بدون اسم")}${c.age ? ` (${c.age} سنوات)` : ""}
-        </option>
-      `).join("");
-
-      if (activeViewedChildId) {
-        selectEl.value = activeViewedChildId;
-        renderSelectedChildSummary(activeViewedChildId);
-      }
-    }
-
-    function renderSelectedChildSummary(childId) {
-      const box = document.getElementById("selectedChildSummary");
-      if (!box) return;
-      const child = childrenRosterCache.find((c) => String(c.id) === String(childId));
-      if (!child) {
-        box.textContent = childId ? `الطفل المحدد: ${childId}` : "لم يتم اختيار طفل بعد.";
+      if (!rows.length) {
+        grid.innerHTML = `<p style="color:var(--muted);">لا توجد ملفات أطفال ظاهرة حالياً.</p>`;
         return;
       }
-      box.innerHTML = `
-        <strong>الاسم:</strong> ${escapeHtml(child.full_name || "—")} |
-        <strong>العمر:</strong> ${escapeHtml(child.age ? child.age + " سنوات" : "—")} |
-        <strong>التشخيص:</strong> ${escapeHtml(child.diagnosis || "غير محدد")}
-      `;
+
+      grid.innerHTML = rows.map((c) => {
+        const isSel = String(c.id) === String(activeViewedChildId);
+        const avatar = c.gender === "female" ? "👧" : "👦";
+        return `
+          <button type="button" class="patient-tile ${isSel ? "selected" : ""}" onclick="selectPatientTile('${escapeHtml(c.id)}')">
+            <span class="patient-avatar">${avatar}</span>
+            <strong>${escapeHtml(c.full_name || "طفل")}</strong>
+            <small>${c.age ? `العمر: ${escapeHtml(String(c.age))} سنوات` : "العمر غير محدد"}</small>
+            <small>${escapeHtml(c.diagnosis || "بدون تشخيص مسجل")}</small>
+          </button>
+        `;
+      }).join("");
     }
 
-    async function onSelectChildFromRoster(childId) {
-      activeViewedChildId = (childId || "").trim() || null;
-      const idInput = document.getElementById("evalChildIdInput");
-      if (idInput && idInput.value !== (activeViewedChildId || "")) {
-        idInput.value = activeViewedChildId || "";
+    async function selectPatientTile(childId) {
+      activeViewedChildId = childId;
+      loadChildrenRoster();
+
+      const child = childrenRosterCache.find((c) => String(c.id) === String(childId));
+      const dossier = document.getElementById("patientDossierBox");
+      if (dossier) dossier.classList.remove("hidden");
+
+      document.getElementById("dossierChildName").textContent = child?.full_name || "ملف طفل";
+      document.getElementById("dossierChildMeta").textContent =
+        `${child?.age ? `العمر: ${child.age} سنوات — ` : ""}${child?.diagnosis || ""}`;
+
+      await Promise.all([loadRecordings(childId), loadEvaluations(childId)]);
+      renderDossierRecordingsGroups();
+    }
+
+    function renderDossierRecordingsGroups() {
+      const wrap = document.getElementById("dossierRecordingsGroups");
+      const countBadge = document.getElementById("dossierChildRecCount");
+      if (!wrap) return;
+
+      if (countBadge) countBadge.textContent = `${allRecordingsCache.length} تسجيل`;
+
+      if (!allRecordingsCache.length) {
+        wrap.innerHTML = `<div class="dossier-group"><p style="color:var(--muted);">لا توجد تسجيلات صوتية لهذا الطفل بعد.</p></div>`;
+        return;
       }
-      const sel = document.getElementById("specialistChildSelect");
-      if (sel && activeViewedChildId && sel.value !== activeViewedChildId) {
-        sel.value = activeViewedChildId;
-      }
-      renderSelectedChildSummary(activeViewedChildId);
-      await Promise.all([loadRecordings(activeViewedChildId), loadEvaluations(activeViewedChildId)]);
+
+      wrap.innerHTML = CAT_ORDER.map((cat) => {
+        const items = allRecordingsCache.filter((r) => r.category === cat);
+        if (!items.length) return "";
+        return `
+          <div class="dossier-group">
+            <h5>${escapeHtml(CAT_NAMES[cat])} (${items.length})</h5>
+            ${items.map((r) => `
+              <div class="rec-item">
+                <div class="rec-row">
+                  <div>
+                    <strong>${escapeHtml(r.letter || "تسجيل")}</strong>
+                    <div class="rec-meta">${r.created_at ? new Date(r.created_at).toLocaleString("ar-DZ") : ""}</div>
+                  </div>
+                  <button type="button" class="btn-danger btn-sm" onclick="deleteRecording('${escapeHtml(String(r.id))}', '${escapeHtml(r.storage_path || "")}', ${Boolean(r.isLocal)})">🗑️ حذف</button>
+                </div>
+                ${r.audioUrl ? `<audio controls src="${escapeHtml(r.audioUrl)}" style="width:100%; margin-top:8px;"></audio>` : ""}
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }).join("");
     }
 
     async function submitFullRegistration() {
@@ -1185,6 +1226,7 @@
     }
 
     async function startSectionRecording(category) {
+      if (isClinicianRole(currentUserRole)) return;
       if (activeRecContext.category !== category) {
         const fallback = {
           letters: "حرف " + LETTERS[selectedLetterIndex],
@@ -1308,8 +1350,7 @@
 
     async function loadRecordings(targetChildId = null) {
       const box = document.getElementById("childRecordingsList");
-      if (!box) return;
-      box.innerHTML = "جاري تحميل التسجيلات...";
+      if (box) box.innerHTML = "جاري تحميل التسجيلات...";
 
       const ownerId = targetChildId || activeViewedChildId || currentUser?.id;
       const items = [];
@@ -1340,6 +1381,7 @@
       const localRows = (!ownerId || ownerId === currentUser?.id) ? readLocalRecordings() : [];
       allRecordingsCache = [...items, ...localRows];
       renderRecordingsList();
+      if (isClinicianRole(currentUserRole)) renderDossierRecordingsGroups();
     }
 
     function filterRecordings(cat, btn) {
@@ -1385,6 +1427,7 @@
         writeLocalRecordings(next);
         allRecordingsCache = allRecordingsCache.filter((r) => String(r.id) !== String(id));
         renderRecordingsList();
+        if (isClinicianRole(currentUserRole)) renderDossierRecordingsGroups();
         return;
       }
 
@@ -1409,18 +1452,22 @@
 
     async function saveEvaluation() {
       const statusEl = document.getElementById("evalSaveStatus");
-      const childId = (activeViewedChildId || document.getElementById("evalChildIdInput")?.value || currentUser?.id || "").trim();
+      const childId = (activeViewedChildId || currentUser?.id || "").trim();
       const mastered = Math.max(0, Math.min(28, Number(document.getElementById("evalMasteredInput")?.value) || 0));
       const clinicalStatus = document.getElementById("evalStatusInput")?.value || "جيد";
       const note = (document.getElementById("evalNoteInput")?.value || "").trim();
 
+      if (!childId) {
+        if (statusEl) statusEl.textContent = "اختر طفلاً أولاً من البطاقات.";
+        return;
+      }
       if (!note && mastered === 0) {
         if (statusEl) statusEl.textContent = "اكتب ملاحظة أو حدّد عدد الحروف المتقنة.";
         return;
       }
 
       const record = {
-        child_id: childId || "local_child",
+        child_id: childId,
         specialist_id: currentUser?.id || null,
         mastered_letters: mastered,
         status: clinicalStatus,
@@ -1453,7 +1500,6 @@
 
     async function loadEvaluations(targetChildId = null) {
       const box = document.getElementById("childEvaluationsBox");
-      const histBox = document.getElementById("specialistEvalHistory");
       const progressText = document.getElementById("progressText");
       const progressBar = document.getElementById("progressBar");
 
@@ -1504,10 +1550,6 @@
         if (progressText) progressText.textContent = "نسبة الإتقان: 0% (0/28)";
         if (progressBar) progressBar.style.width = "0%";
         box.innerHTML = `<p style="color:var(--muted);">لم يضف الأخصائي تقييماً بعد.</p>`;
-      }
-
-      if (histBox && isClinicianRole(currentUserRole)) {
-        histBox.innerHTML = `<div class="rec-meta">عدد التقييمات المسجلة: ${merged.length}</div>`;
       }
     }
 
