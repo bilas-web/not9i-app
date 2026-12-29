@@ -1057,7 +1057,7 @@
       if (sb && currentUser?.id) {
         const { data, error } = await sb
           .from("profiles")
-          .select("id, full_name, role, age, gender, diagnosis")
+          .select("*")
           .eq("role", "child")
           .order("full_name", { ascending: true });
 
