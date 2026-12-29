@@ -216,14 +216,14 @@
       position: fixed; inset: 0; overflow: hidden;
       background: radial-gradient(circle at center, #2F6F73 0%, #193B3E 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 14px; z-index: 9999; transition: opacity 0.35s ease;
+      gap: 10px; z-index: 9999; transition: opacity 0.35s ease;
     }
     .splash-letters-bg {
       position: absolute; inset: -25%; display: grid; grid-template-columns: repeat(8, 1fr);
       gap: 16px; transform: rotate(-14deg); opacity: 0.14; pointer-events: none; user-select: none;
     }
     .splash-letters-bg span { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 900; color: #fff; text-align: center; line-height: 1.2; }
-    .splash-logo, .splash-title { position: relative; z-index: 2; }
+    .splash-logo, .splash-title, .splash-credit { position: relative; z-index: 2; }
     .splash-logo {
       width: 120px; height: 120px; border-radius: 28px; object-fit: cover;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
@@ -234,7 +234,8 @@
       50% { transform: rotate(360deg) scale(1.06); }
       100% { transform: rotate(720deg) scale(1); }
     }
-    .splash-title { margin: 0; font-size: 32px; color: #fff; font-weight: 800; letter-spacing: 0.5px; }
+    .splash-title { margin: 0; font-size: 28px; color: #fff; font-weight: 800; letter-spacing: 0.5px; text-align: center; padding: 0 16px; }
+    .splash-credit { margin: 0; color: rgba(255,255,255,0.88); font-size: 0.95rem; font-weight: 600; direction: ltr; }
     #splash-screen.hide { opacity: 0; pointer-events: none; }
 
     .triage-wrap { max-width: 820px; margin: 18px auto; background: linear-gradient(180deg, #FFFFFF 0%, #F7FBFA 100%); border: 1px solid var(--border); box-shadow: 0 14px 34px rgba(27, 46, 48, 0.08); }
@@ -254,7 +255,8 @@
   <div id="splash-screen" aria-hidden="true">
     <div class="splash-letters-bg" id="splashLettersBg"></div>
     <img src="./icon-192.png" alt="شعار نطق" class="splash-logo" onerror="this.style.display='none'" />
-    <h1 class="splash-title">نطق</h1>
+    <h1 class="splash-title">نطق_منصة ارطوفونيا</h1>
+    <p class="splash-credit">@By bilas_web</p>
   </div>
 
   <header>
@@ -398,6 +400,18 @@
         <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••" />
       </div>
       <button type="button" class="btn-primary" onclick="loginDirect()">دخول</button>
+      <div style="margin-top:10px; text-align:center;">
+        <a href="#" onclick="openResetPasswordBox(); return false;" style="color:var(--muted); font-size:0.88rem; text-decoration:underline;">نسيت كلمة السر؟</a>
+      </div>
+      <div id="resetPassBox" class="hidden" style="margin-top:12px; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--accent);">
+        <label style="margin-bottom:6px;">أدخل بريدك الإلكتروني لإرسال رابط استعادة كلمة السر</label>
+        <input type="email" id="resetEmail" placeholder="example@domain.com" style="margin-bottom:8px;" />
+        <div class="rec-controls" style="margin-top:0;">
+          <button type="button" class="btn-primary btn-sm" style="width:auto;" onclick="sendResetPassword()">إرسال الرابط</button>
+          <button type="button" class="btn-outline btn-sm" onclick="closeResetPasswordBox()">إلغاء</button>
+        </div>
+        <div id="resetPassMsg" class="error-text" style="text-align:right; min-height:0;"></div>
+      </div>
       <div id="loginMsg" class="error-text"></div>
       <div style="margin-top:15px; text-align:center;">
         <a href="#" onclick="showSection('triageStep1'); return false;" style="color:var(--primary); font-size:0.88rem;">مستخدم جديد؟ ابدأ التشخيص</a>
@@ -407,8 +421,11 @@
     <section id="appDashboard" class="hidden">
       <div id="tabContent_main">
         <div class="card">
-          <h2>مرحباً بك في منصة نطق</h2>
-          <p style="color:var(--muted);">اختر القسم المناسب من هنا أو من القائمة العلوية (☰).</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <h2 style="margin:0;">مرحباً بك</h2>
+            <span class="badge b-ok" style="direction:ltr;">@By bilas_web</span>
+          </div>
+          <p style="color:var(--muted); margin-top:8px;">اختر القسم المناسب من هنا أو من القائمة العلوية (☰).</p>
           <div class="grid-2" style="margin-top:15px;">
             <button type="button" class="btn-outline" onclick="switchNav('letters')">🔤 تدريب الحروف (28)</button>
             <button type="button" class="btn-outline" onclick="switchNav('numbers')">🔢 الأرقام الناطقة (1-30)</button>
@@ -673,6 +690,7 @@
     let selectedRole = "child";
     let currentUser = null;
     let currentUserRole = "child";
+    let currentActiveTab = "main";
     let selectedLetterIndex = 0;
     let mediaRecorder = null;
     let audioChunks = [];
@@ -793,6 +811,7 @@
       const listEl = document.getElementById("inboxMessagesList");
       if (!modal || !listEl) return;
       modal.classList.remove("hidden");
+      history.pushState({ view: "inbox", tab: currentActiveTab }, "", "#inbox");
       listEl.innerHTML = "جاري تحميل الملاحظات...";
 
       await loadEvaluations(currentUser?.id || null);
@@ -832,18 +851,70 @@
       document.getElementById(id)?.classList.remove("hidden");
     }
 
-    function switchNav(tab) {
+    function switchNav(tab, pushToHistory = true) {
+      currentActiveTab = tab;
       ["main", "letters", "numbers", "aac", "furniture", "kitchenware", "clothes", "food", "recs", "eval"].forEach((t) => {
         document.getElementById("tabContent_" + t)?.classList.toggle("hidden", t !== tab);
         const menuBtn = document.getElementById("menuNav" + t.charAt(0).toUpperCase() + t.slice(1));
         if (menuBtn) menuBtn.classList.toggle("active", t === tab);
       });
       toggleMenu(false);
+
+      if (pushToHistory) {
+        history.pushState({ view: "app", tab }, "", "#" + tab);
+      }
+
       if (tab === "recs") loadRecordings(activeViewedChildId);
       if (tab === "eval") {
         if (isClinicianRole(currentUserRole)) loadChildrenRoster();
         loadEvaluations(activeViewedChildId);
       }
+    }
+
+    function openResetPasswordBox() {
+      const box = document.getElementById("resetPassBox");
+      const loginEmail = document.getElementById("loginEmail")?.value.trim() || "";
+      const resetInput = document.getElementById("resetEmail");
+      if (resetInput && loginEmail) resetInput.value = loginEmail;
+      if (box) box.classList.remove("hidden");
+    }
+
+    function closeResetPasswordBox() {
+      document.getElementById("resetPassBox")?.classList.add("hidden");
+      const msg = document.getElementById("resetPassMsg");
+      if (msg) msg.textContent = "";
+    }
+
+    async function sendResetPassword() {
+      const email = document.getElementById("resetEmail")?.value.trim() || "";
+      const msgEl = document.getElementById("resetPassMsg");
+      if (!msgEl) return;
+
+      if (!email) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = "يرجى إدخال البريد الإلكتروني أولاً.";
+        return;
+      }
+      if (!sb?.auth) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = "تعذر الاتصال بخدمة المصادقة.";
+        return;
+      }
+
+      msgEl.style.color = "var(--muted)";
+      msgEl.textContent = "جاري إرسال رابط الاستعادة...";
+
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+
+      if (error) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = error.message;
+        return;
+      }
+
+      msgEl.style.color = "var(--ok)";
+      msgEl.textContent = "تم إرسال رابط إعادة تعيين كلمة السر إلى بريدك الإلكتروني ✅";
     }
 
     function setRecTarget(category, label) {
@@ -1573,6 +1644,32 @@
       setTimeout(() => { splash.style.display = "none"; }, 360);
     }
 
+    window.addEventListener("popstate", (event) => {
+      const inboxModal = document.getElementById("inboxModal");
+      if (inboxModal && !inboxModal.classList.contains("hidden")) {
+        closeInboxModal();
+        history.pushState({ view: "app", tab: currentActiveTab }, "", "#" + currentActiveTab);
+        return;
+      }
+
+      const sideMenu = document.getElementById("sideMenu");
+      if (sideMenu && sideMenu.classList.contains("open")) {
+        toggleMenu(false);
+        history.pushState({ view: "app", tab: currentActiveTab }, "", "#" + currentActiveTab);
+        return;
+      }
+
+      if (currentActiveTab !== "main") {
+        switchNav("main", false);
+        history.pushState({ view: "app", tab: "main" }, "", "#main");
+        return;
+      }
+
+      if (!event.state) {
+        history.pushState({ view: "app", tab: "main" }, "", "#main");
+      }
+    });
+
     buildSplashLetters();
     initUI();
 
@@ -1592,6 +1689,7 @@
     }, 3500);
 
     window.addEventListener("DOMContentLoaded", () => {
+      history.replaceState({ view: "app", tab: "main" }, "", "#main");
       setTimeout(async () => {
         try {
           if (sb?.auth) {
@@ -1604,7 +1702,7 @@
               currentUser = data.session.user;
               await resolveUserRole(currentUser);
               showSection("appDashboard");
-              switchNav("main");
+              switchNav("main", false);
               return;
             }
           }
