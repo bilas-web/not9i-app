@@ -727,7 +727,7 @@
 
     let cachedArVoice = null;
     let speechWarmedUp = false;
-    let preferredVoiceMode = "auto"; // "auto" | "alt"
+    let preferredVoiceMode = "auto";
 
     function normalizeArabicText(text) {
       return String(text || "")
@@ -736,24 +736,25 @@
         .trim();
     }
 
+    function cleanSpeechText(text) {
+      return String(text || "")
+        .replace(/^(AAC|الأثاث|الأواني|الألبسة|المأكولات)\s*:\s*/i, "")
+        .trim();
+    }
+
     const GENDERED_LABELS = {
-      // المشاعر
       "خجلان": { male: "خجلان", female: "خجلانة" },
       "منزعج": { male: "منزعج", female: "منزعجة" },
       "متحمس": { male: "متحمس", female: "متحمسة" },
       "أنا متعب": { male: "أنا متعب", female: "أنا متعبة" },
       "أنا بخير": { male: "أنا بخير", female: "أنا بخير" },
       "يؤلمني": { male: "يؤلمني", female: "يؤلمني" },
-
-      // الاحتياجات والتفاعل الاجتماعي
       "أنا جائع": { male: "أنا جائع", female: "أنا جائعة" },
       "أريد ماء": { male: "أريد ماء", female: "أريد ماء" },
       "أريد الحمام": { male: "أريد الحمام", female: "أريد الحمام" },
       "ساعدني": { male: "ساعدني", female: "ساعديني" },
       "آسف": { male: "آسف", female: "آسفة" },
       "دوري أنا": { male: "دوري أنا", female: "دوري أنا" },
-
-      // عبارات التقييم والمتابعة والواجهة
       "جيد": { male: "جيد", female: "جيدة" },
       "متقن": { male: "متقن", female: "متقنة" },
       "يتحسن": { male: "يتحسن", female: "تتحسن" },
@@ -845,27 +846,36 @@
       const cardEl = cardId ? document.getElementById(cardId) : null;
       if (!("speechSynthesis" in window)) return;
 
+      const spoken = cleanSpeechText(getGenderedText(text));
+      if (!spoken) return;
+
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (voices.length && !cachedArVoice) cachedArVoice = pickVoice(voices);
+
       try {
         window.speechSynthesis.cancel();
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       } catch (_) {}
 
-      const spoken = getGenderedText(text);
       const utter = new SpeechSynthesisUtterance(spoken);
-      if (cachedArVoice) {
+      const validVoice = cachedArVoice && voices.some((v) => v.name === cachedArVoice.name && v.lang === cachedArVoice.lang);
+      if (validVoice) {
         utter.voice = cachedArVoice;
         utter.lang = cachedArVoice.lang;
       } else {
         utter.lang = "ar-SA";
       }
 
-      utter.pitch = options.pitch ?? (currentGender === "female" ? 1.05 : 0.82);
+      utter.pitch = options.pitch ?? (currentGender === "female" ? 1.05 : 0.85);
       utter.rate = options.rate ?? 0.94;
 
       utter.onstart = () => cardEl?.classList.add("speaking");
       utter.onend = () => cardEl?.classList.remove("speaking");
       utter.onerror = () => cardEl?.classList.remove("speaking");
-      window.speechSynthesis.speak(utter);
+
+      setTimeout(() => {
+        try { window.speechSynthesis.speak(utter); } catch (_) {}
+      }, 40);
     }
 
     function escapeHtml(str) {
