@@ -1464,18 +1464,21 @@
         return `
           <div class="dossier-group">
             <h5>${escapeHtml(CAT_NAMES[cat])} (${items.length})</h5>
-            ${items.map((r) => `
-              <div class="rec-item">
-                <div class="rec-row">
-                  <div>
-                    <strong>${escapeHtml(getGenderedText(r.letter || "تسجيل"))}</strong>
-                    <div class="rec-meta">${r.created_at ? new Date(r.created_at).toLocaleString("ar-DZ") : ""}</div>
+            ${items.map((r) => {
+              const pathVal = r.storage_path || r.audio_path || "";
+              return `
+                <div class="rec-item">
+                  <div class="rec-row">
+                    <div>
+                      <strong>${escapeHtml(getGenderedText(r.letter || "تسجيل"))}</strong>
+                      <div class="rec-meta">${r.created_at ? new Date(r.created_at).toLocaleString("ar-DZ") : ""}</div>
+                    </div>
+                    <button type="button" class="btn-danger btn-sm" onclick="deleteRecording('${escapeHtml(String(r.id))}', '${escapeHtml(pathVal)}', ${Boolean(r.isLocal)})">🗑️ حذف</button>
                   </div>
-                  <button type="button" class="btn-danger btn-sm" onclick="deleteRecording('${escapeHtml(String(r.id))}', '${escapeHtml(r.storage_path || "")}', ${Boolean(r.isLocal)})">🗑️ حذف</button>
+                  ${r.audioUrl ? `<audio controls src="${escapeHtml(r.audioUrl)}" style="width:100%; margin-top:8px;"></audio>` : `<div class="rec-meta" style="color:var(--danger); margin-top:6px;">تعذر توليد رابط الصوت (${escapeHtml(pathVal || "بدون مسار")}).</div>`}
                 </div>
-                ${r.audioUrl ? `<audio controls src="${escapeHtml(r.audioUrl)}" style="width:100%; margin-top:8px;"></audio>` : `<div class="rec-meta" style="color:var(--danger); margin-top:6px;">تعذر توليد رابط الصوت (${escapeHtml(r.storage_path || "بدون مسار")}).</div>`}
-              </div>
-            `).join("")}
+              `;
+            }).join("")}
           </div>
         `;
       }).join("");
@@ -1634,14 +1637,16 @@
           child_id: currentUser.id,
           letter: activeRecContext.label,
           category: activeRecContext.category,
-          storage_path: filePath
+          storage_path: filePath,
+          audio_path: filePath
         };
         let { error: insertError } = await sb.from("recordings").insert(payload);
         if (insertError && /category/i.test(insertError.message)) {
           ({ error: insertError } = await sb.from("recordings").insert({
             child_id: currentUser.id,
             letter: activeRecContext.label,
-            storage_path: filePath
+            storage_path: filePath,
+            audio_path: filePath
           }));
         }
         if (insertError) {
@@ -1712,21 +1717,22 @@
           queryError = `${error.message || ""} ${error.code ? `[${error.code}]` : ""}`.trim();
         } else if (Array.isArray(data)) {
           for (const row of data) {
+            const filePath = row.storage_path || row.audio_path || "";
             let audioUrl = "";
-            if (row.storage_path) {
+            if (filePath) {
               const { data: signed, error: signErr } = await sb.storage
                 .from(AUDIO_BUCKET)
-                .createSignedUrl(row.storage_path, 3600);
+                .createSignedUrl(filePath, 3600);
               if (signErr || !signed?.signedUrl) {
                 signedErrors++;
-                const pub = sb.storage.from(AUDIO_BUCKET).getPublicUrl(row.storage_path);
-                audioUrl = pub?.data?.publicUrl || "";
               } else {
                 audioUrl = signed.signedUrl;
               }
             }
             items.push({
               ...row,
+              storage_path: filePath,
+              audio_path: row.audio_path || filePath,
               isLocal: false,
               category: row.category || inferCategoryFromLabel(row.letter),
               audioUrl
@@ -1780,19 +1786,22 @@
         return;
       }
 
-      box.innerHTML = hint + filtered.map((r) => `
-        <div class="rec-item">
-          <div class="rec-row">
-            <div>
-              <strong>${escapeHtml(getGenderedText(r.letter || "تسجيل"))}</strong>
-              <span class="badge b-ok" style="margin-right:6px;">${escapeHtml(CAT_NAMES[r.category] || "عام")}</span>
-              <div class="rec-meta">${r.created_at ? new Date(r.created_at).toLocaleString("ar-DZ") : ""}</div>
+      box.innerHTML = hint + filtered.map((r) => {
+        const pathVal = r.storage_path || r.audio_path || "";
+        return `
+          <div class="rec-item">
+            <div class="rec-row">
+              <div>
+                <strong>${escapeHtml(getGenderedText(r.letter || "تسجيل"))}</strong>
+                <span class="badge b-ok" style="margin-right:6px;">${escapeHtml(CAT_NAMES[r.category] || "عام")}</span>
+                <div class="rec-meta">${r.created_at ? new Date(r.created_at).toLocaleString("ar-DZ") : ""}</div>
+              </div>
+              <button type="button" class="btn-danger btn-sm" onclick="deleteRecording('${escapeHtml(String(r.id))}', '${escapeHtml(pathVal)}', ${Boolean(r.isLocal)})">🗑️ حذف</button>
             </div>
-            <button type="button" class="btn-danger btn-sm" onclick="deleteRecording('${escapeHtml(String(r.id))}', '${escapeHtml(r.storage_path || "")}', ${Boolean(r.isLocal)})">🗑️ حذف</button>
+            ${r.audioUrl ? `<audio controls src="${escapeHtml(r.audioUrl)}" style="width:100%; margin-top:10px;"></audio>` : `<div class="rec-meta" style="margin-top:8px;">تعذر توليد رابط الصوت (${escapeHtml(pathVal || "بدون مسار")}).</div>`}
           </div>
-          ${r.audioUrl ? `<audio controls src="${escapeHtml(r.audioUrl)}" style="width:100%; margin-top:10px;"></audio>` : `<div class="rec-meta" style="margin-top:8px;">تعذر توليد رابط الصوت.</div>`}
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     async function deleteRecording(id, storagePath, isLocal) {
