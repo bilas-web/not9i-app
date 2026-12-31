@@ -321,6 +321,45 @@
   </aside>
 
   <main class="container">
+    <section id="roleGateway" class="card auth-box hidden">
+      <h2 style="margin:0 0 6px; text-align:center;">مرحباً بك في نطق</h2>
+      <p style="margin:0 0 14px; text-align:center; color:var(--muted); font-size:0.92rem;">اختر نوع الدخول للمتابعة</p>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button type="button" class="btn-outline" onclick="openSpecialistAuth('login')">🩺 أنا أخصائي</button>
+        <button type="button" class="btn-outline" onclick="startPatientFlow()">👶 طفل / ولي أمر</button>
+      </div>
+      <div style="text-align:center;">
+        <a href="#" onclick="showSection('loginBox'); return false;" style="color:var(--primary); font-size:0.88rem;">تسجيل دخول مباشر</a>
+      </div>
+    </section>
+
+    <section id="specAuthBox" class="card auth-box hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 id="specAuthTitle" style="margin:0;">دخول الأخصائي</h2>
+        <span class="badge b-ok">🩺 أخصائي</span>
+      </div>
+      <div id="specRegisterFields" class="hidden">
+        <div class="field">
+          <label>الاسم الكامل</label>
+          <input type="text" id="specFullName" placeholder="الاسم الكامل للأخصائي" />
+        </div>
+      </div>
+      <div class="field">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="specEmail" autocomplete="email" placeholder="specialist@domain.com" />
+      </div>
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" id="specPassword" autocomplete="current-password" placeholder="••••••••" />
+      </div>
+      <button type="button" class="btn-primary" id="specSubmitBtn" onclick="submitSpecialistAuth()">دخول</button>
+      <div style="margin-top:12px; display:flex; justify-content:space-between; font-size:0.88rem;">
+        <a href="#" id="specToggleModeLink" onclick="toggleSpecialistAuthMode(); return false;" style="color:var(--primary);">إنشاء حساب أخصائي</a>
+        <a href="#" onclick="showSection('roleGateway'); return false;" style="color:var(--muted);">رجوع</a>
+      </div>
+      <div id="specAuthMsg" class="error-text"></div>
+    </section>
+
     <section id="triageStep1" class="card triage-wrap hidden">
       <div class="triage-header">
         <div>
@@ -335,7 +374,7 @@
         <input type="text" id="triageNote" placeholder="مثال: صعوبة في حرف الراء أو التوقف في بداية الكلام" />
       </div>
       <div class="triage-footer">
-        <button type="button" class="btn-outline btn-sm" onclick="showSection('loginBox')">لدي حساب بالفعل</button>
+        <button type="button" class="btn-outline btn-sm" onclick="showSection('roleGateway')">رجوع</button>
         <button type="button" class="btn-primary btn-sm" style="width:auto; padding:11px 24px;" onclick="goToTriageStep2()">التالي ←</button>
       </div>
     </section>
@@ -376,10 +415,9 @@
         <h2 style="margin:0;">إنشاء حساب الدخول</h2>
         <span class="badge b-ok">الخطوة 3 من 3</span>
       </div>
-      <div class="grid-3 field" id="roleSelector">
+      <div class="grid-2 field" id="roleSelector">
         <button type="button" class="btn-outline active" id="roleChildBtn" onclick="setRole('child')">👶 طفل</button>
         <button type="button" class="btn-outline" id="roleParentBtn" onclick="setRole('parent')">👪 ولي أمر</button>
-        <button type="button" class="btn-outline" id="roleSpecBtn" onclick="setRole('specialist')">🩺 أخصائي</button>
       </div>
       <div class="field">
         <label>الاسم الكامل</label>
@@ -426,7 +464,7 @@
       </div>
       <div id="loginMsg" class="error-text"></div>
       <div style="margin-top:15px; text-align:center;">
-        <a href="#" onclick="showSection('triageStep1'); return false;" style="color:var(--primary); font-size:0.88rem;">مستخدم جديد؟ ابدأ التشخيص</a>
+        <a href="#" onclick="showSection('roleGateway'); return false;" style="color:var(--primary); font-size:0.88rem;">رجوع لاختيار نوع الحساب</a>
       </div>
     </section>
 
@@ -725,6 +763,7 @@
 
     const selectedProblems = new Set();
     let selectedRole = "child";
+    let specAuthMode = "login";
     let currentUser = null;
     let currentUserRole = "child";
     let currentGender = "male";
@@ -1083,10 +1122,66 @@
     }
 
     function showSection(id) {
-      ["triageStep1", "triageStep2", "triageStep3", "loginBox", "appDashboard"].forEach((sec) => {
+      ["roleGateway", "specAuthBox", "triageStep1", "triageStep2", "triageStep3", "loginBox", "appDashboard"].forEach((sec) => {
         document.getElementById(sec)?.classList.add("hidden");
       });
       document.getElementById(id)?.classList.remove("hidden");
+    }
+
+    function startPatientFlow() {
+      setRole("child");
+      showSection("triageStep1");
+    }
+
+    function openSpecialistAuth(mode = "login") {
+      specAuthMode = mode;
+      const isReg = mode === "register";
+      document.getElementById("specAuthTitle").textContent = isReg ? "إنشاء حساب أخصائي" : "دخول الأخصائي";
+      document.getElementById("specRegisterFields")?.classList.toggle("hidden", !isReg);
+      document.getElementById("specSubmitBtn").textContent = isReg ? "إنشاء الحساب" : "دخول";
+      document.getElementById("specToggleModeLink").textContent = isReg ? "لدي حساب بالفعل؟ دخول" : "إنشاء حساب أخصائي";
+      document.getElementById("specAuthMsg").textContent = "";
+      showSection("specAuthBox");
+    }
+
+    function toggleSpecialistAuthMode() {
+      openSpecialistAuth(specAuthMode === "login" ? "register" : "login");
+    }
+
+    async function submitSpecialistAuth() {
+      const msgEl = document.getElementById("specAuthMsg");
+      msgEl.textContent = "";
+      const email = document.getElementById("specEmail").value.trim();
+      const password = document.getElementById("specPassword").value;
+      const fullName = document.getElementById("specFullName").value.trim();
+
+      if (!email || !password || (specAuthMode === "register" && !fullName)) {
+        msgEl.textContent = "يرجى ملء الحقول المطلوبة.";
+        return;
+      }
+      if (!sb) return;
+
+      if (specAuthMode === "login") {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) { msgEl.textContent = error.message; return; }
+        currentUser = data?.user || null;
+      } else {
+        const meta = { role: "specialist", full_name: fullName };
+        const { data, error } = await sb.auth.signUp({ email, password, options: { data: meta } });
+        if (error) { msgEl.textContent = error.message; return; }
+        if (data?.user) {
+          try { await sb.from("profiles").upsert({ id: data.user.id, ...meta }); } catch (_) {}
+          currentUser = data.user;
+        }
+        if (!data?.session) {
+          msgEl.textContent = "تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجل الدخول.";
+          return;
+        }
+      }
+
+      await resolveUserRole(currentUser);
+      showSection("appDashboard");
+      switchNav("eval");
     }
 
     function switchNav(tab, pushToHistory = true) {
@@ -1297,11 +1392,9 @@
     }
 
     function setRole(role) {
-      selectedRole = role;
-      const map = { child: "roleChildBtn", parent: "roleParentBtn", specialist: "roleSpecBtn" };
-      Object.entries(map).forEach(([k, id]) => {
-        document.getElementById(id)?.classList.toggle("active", k === role);
-      });
+      selectedRole = role === "parent" ? "parent" : "child";
+      document.getElementById("roleChildBtn")?.classList.toggle("active", selectedRole === "child");
+      document.getElementById("roleParentBtn")?.classList.toggle("active", selectedRole === "parent");
     }
 
     function goToTriageStep2() {
@@ -1447,7 +1540,7 @@
           <div class="dossier-group">
             <p style="color:var(--muted);">لا توجد تسجيلات صوتية لهذا الطفل في قاعدة البيانات.</p>
             <div class="diag-box">
-              <strong>معلومة تشخيصية:</strong> تم الاستعلام عن <code>child_id = ${escapeHtml(diag?.ownerId || activeViewedChildId || "—")}</code> ورجعت 0 صفوف. إذا كان الطفل قد سجّل صوتاً، فغالباً سياسة RLS تمنع الأخصائي من رؤية تسجيلات أطفال آخرين.
+              <strong>معلومة تشخيصية:</strong> تم الاستعلام عن <code>child_id = ${escapeHtml(diag?.ownerId || activeViewedChildId || "—")}</code> ورجعت 0 صفوف.
             </div>
           </div>
         `;
@@ -1559,7 +1652,7 @@
       updateUnreadBadge();
       applyRoleUI();
       toggleMenu(false);
-      showSection("loginBox");
+      showSection("roleGateway");
     }
 
     async function startSectionRecording(category) {
@@ -2003,7 +2096,7 @@
     }
 
     const splashFailSafe = setTimeout(() => {
-      showSection("triageStep1");
+      showSection("roleGateway");
       hideSplash();
     }, 3500);
 
@@ -2025,9 +2118,9 @@
               return;
             }
           }
-          showSection("triageStep1");
+          showSection("roleGateway");
         } catch (_) {
-          showSection("triageStep1");
+          showSection("roleGateway");
         } finally {
           clearTimeout(splashFailSafe);
           hideSplash();
