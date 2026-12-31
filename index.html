@@ -1066,7 +1066,8 @@
           document.getElementById("selectedLetterLabel").textContent = letter;
           document.querySelectorAll("#lettersGrid .letter-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
           setRecTarget("letters", "حرف " + letter);
-          speakText("حرف " + letter, btn.id);
+          speakText(letter, btn.id);
+          
         };
         lettersGrid.appendChild(btn);
       });
