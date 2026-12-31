@@ -207,6 +207,17 @@
     .dossier-group { margin-top: 14px; }
     .dossier-group h5 { margin: 0 0 8px; color: var(--primary-dark); font-size: 0.98rem; }
 
+    .diag-box {
+      border: 1px solid #F0C36D;
+      background: #FFF9EB;
+      color: #6B4B00;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin-top: 8px;
+    }
+
     .progress-wrap { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 8px 0; }
     .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
@@ -532,7 +543,10 @@
                 <strong id="dossierChildName" style="font-size:1.15rem;">—</strong>
                 <div id="dossierChildMeta" class="rec-meta"></div>
               </div>
-              <span class="badge b-ok" id="dossierChildRecCount">0 تسجيل</span>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button type="button" class="btn-outline btn-sm" onclick="loadRecordings(activeViewedChildId)">🔄 إعادة جلب التسجيلات</button>
+                <span class="badge b-ok" id="dossierChildRecCount">0 تسجيل</span>
+              </div>
             </div>
 
             <div style="margin-top:14px;">
@@ -726,6 +740,7 @@
     let splashDismissed = false;
     let activeRecContext = { category: "letters", label: "أ" };
     let allRecordingsCache = [];
+    let lastRecDiag = { queryError: "", signedErrors: 0, totalRows: 0, ownerId: "" };
     let activeRecFilter = "all";
     let childrenRosterCache = [];
     let activeViewedChildId = null;
@@ -1360,9 +1375,9 @@
 
         if (error) {
           grid.innerHTML = `
-            <div class="rec-item">
-              <strong>تعذر جلب الأطفال من قاعدة البيانات</strong>
-              <div class="rec-meta">${escapeHtml(error.message)}</div>
+            <div class="diag-box">
+              <strong>تعذر جلب ملفات الأطفال (تحقق من RLS على profiles):</strong><br/>
+              ${escapeHtml(error.message || "")} ${error.code ? `(${escapeHtml(error.code)})` : ""}
             </div>
           `;
           return;
@@ -1409,25 +1424,38 @@
       refreshGenderedUI();
     }
 
-    function renderDossierRecordingsGroups(queryErrorMsg = "", signedErrors = 0) {
+    function renderDossierRecordingsGroups(diag = lastRecDiag) {
       const wrap = document.getElementById("dossierRecordingsGroups");
       const countBadge = document.getElementById("dossierChildRecCount");
       if (!wrap) return;
 
       if (countBadge) countBadge.textContent = `${allRecordingsCache.length} تسجيل`;
 
-      if (queryErrorMsg) {
-        wrap.innerHTML = `<div class="dossier-group"><p style="color:var(--danger);">خطأ RLS في التسجيلات: ${escapeHtml(queryErrorMsg)}</p></div>`;
+      if (diag?.queryError) {
+        wrap.innerHTML = `
+          <div class="diag-box">
+            <strong>مشكلة صلاحيات RLS في جدول recordings:</strong><br/>
+            ${escapeHtml(diag.queryError)}<br/>
+            <span class="rec-meta">الحل: أضف سياسة SELECT في Supabase تسمح للأخصائي بقراءة صفوف جدول <code>recordings</code>.</span>
+          </div>
+        `;
         return;
       }
 
       if (!allRecordingsCache.length) {
-        wrap.innerHTML = `<div class="dossier-group"><p style="color:var(--muted);">لا توجد تسجيلات صوتية لهذا الطفل بعد.</p></div>`;
+        wrap.innerHTML = `
+          <div class="dossier-group">
+            <p style="color:var(--muted);">لا توجد تسجيلات صوتية لهذا الطفل في قاعدة البيانات.</p>
+            <div class="diag-box">
+              <strong>معلومة تشخيصية:</strong> تم الاستعلام عن <code>child_id = ${escapeHtml(diag?.ownerId || activeViewedChildId || "—")}</code> ورجعت 0 صفوف. إذا كان الطفل قد سجّل صوتاً، فغالباً سياسة RLS تمنع الأخصائي من رؤية تسجيلات أطفال آخرين.
+            </div>
+          </div>
+        `;
         return;
       }
 
-      const hint = signedErrors > 0
-        ? `<p class="rec-meta" style="color:var(--warn);">بعض التسجيلات بلا رابط صوت بسبب صلاحيات Storage.</p>`
+      const hint = diag?.signedErrors > 0
+        ? `<div class="diag-box"><strong>تنبيه Storage:</strong> تعذر توليد روابط بعض الملفات (${diag.signedErrors}) — راجع سياسة القراءة على باكت <code>recordings</code>.</div>`
         : "";
 
       wrap.innerHTML = hint + CAT_ORDER.map((cat) => {
@@ -1445,7 +1473,7 @@
                   </div>
                   <button type="button" class="btn-danger btn-sm" onclick="deleteRecording('${escapeHtml(String(r.id))}', '${escapeHtml(r.storage_path || "")}', ${Boolean(r.isLocal)})">🗑️ حذف</button>
                 </div>
-                ${r.audioUrl ? `<audio controls src="${escapeHtml(r.audioUrl)}" style="width:100%; margin-top:8px;"></audio>` : `<div class="rec-meta" style="color:var(--danger); margin-top:6px;">تعذر توليد رابط الصوت.</div>`}
+                ${r.audioUrl ? `<audio controls src="${escapeHtml(r.audioUrl)}" style="width:100%; margin-top:8px;"></audio>` : `<div class="rec-meta" style="color:var(--danger); margin-top:6px;">تعذر توليد رابط الصوت (${escapeHtml(r.storage_path || "بدون مسار")}).</div>`}
               </div>
             `).join("")}
           </div>
@@ -1663,13 +1691,14 @@
 
       if (!ownerId) {
         allRecordingsCache = [];
+        lastRecDiag = { queryError: "", signedErrors: 0, totalRows: 0, ownerId: "" };
         if (box) box.innerHTML = `<p style="color:var(--muted);">اختر طفلاً من قائمة الملفات لعرض تسجيلاته.</p>`;
         if (isClinicianRole(currentUserRole)) renderDossierRecordingsGroups();
         return;
       }
 
       const items = [];
-      let queryErrorMsg = "";
+      let queryError = "";
       let signedErrors = 0;
 
       if (sb) {
@@ -1680,7 +1709,7 @@
           .order("created_at", { ascending: false });
 
         if (error) {
-          queryErrorMsg = error.message;
+          queryError = `${error.message || ""} ${error.code ? `[${error.code}]` : ""}`.trim();
         } else if (Array.isArray(data)) {
           for (const row of data) {
             let audioUrl = "";
@@ -1688,8 +1717,13 @@
               const { data: signed, error: signErr } = await sb.storage
                 .from(AUDIO_BUCKET)
                 .createSignedUrl(row.storage_path, 3600);
-              if (signErr || !signed?.signedUrl) signedErrors++;
-              audioUrl = signed?.signedUrl || "";
+              if (signErr || !signed?.signedUrl) {
+                signedErrors++;
+                const pub = sb.storage.from(AUDIO_BUCKET).getPublicUrl(row.storage_path);
+                audioUrl = pub?.data?.publicUrl || "";
+              } else {
+                audioUrl = signed.signedUrl;
+              }
             }
             items.push({
               ...row,
@@ -1706,8 +1740,10 @@
         : [];
 
       allRecordingsCache = [...items, ...localRows];
-      renderRecordingsList(queryErrorMsg, signedErrors);
-      if (isClinicianRole(currentUserRole)) renderDossierRecordingsGroups(queryErrorMsg, signedErrors);
+      lastRecDiag = { queryError, signedErrors, totalRows: allRecordingsCache.length, ownerId };
+
+      renderRecordingsList();
+      if (isClinicianRole(currentUserRole)) renderDossierRecordingsGroups();
     }
 
     function filterRecordings(cat, btn) {
@@ -1717,12 +1753,17 @@
       renderRecordingsList();
     }
 
-    function renderRecordingsList(queryErrorMsg = "", signedErrors = 0) {
+    function renderRecordingsList() {
       const box = document.getElementById("childRecordingsList");
       if (!box) return;
 
-      if (queryErrorMsg) {
-        box.innerHTML = `<p style="color:var(--danger);">تعذر قراءة التسجيلات من قاعدة البيانات (تحقق من RLS): ${escapeHtml(queryErrorMsg)}</p>`;
+      if (lastRecDiag.queryError) {
+        box.innerHTML = `
+          <div class="diag-box">
+            <strong>تعذر قراءة التسجيلات من قاعدة البيانات (RLS):</strong><br/>
+            ${escapeHtml(lastRecDiag.queryError)}
+          </div>
+        `;
         return;
       }
 
@@ -1730,8 +1771,8 @@
         ? allRecordingsCache
         : allRecordingsCache.filter((r) => r.category === activeRecFilter);
 
-      const hint = signedErrors > 0
-        ? `<div class="rec-meta" style="color:var(--warn); margin-bottom:8px;">تنبيه: تعذر توليد روابط بعض الملفات من Storage (راجع سياسة SELECT على باكت recordings).</div>`
+      const hint = lastRecDiag.signedErrors > 0
+        ? `<div class="diag-box" style="margin-bottom:8px;">تنبيه: تعذر توليد روابط بعض الملفات من Storage (${lastRecDiag.signedErrors}).</div>`
         : "";
 
       if (!filtered.length) {
