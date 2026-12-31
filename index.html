@@ -730,51 +730,60 @@
     function isClinicianRole(role) {
       return role === "specialist" || role === "diagnostician";
     }
+    // تفضيل صوت غير أنثوي قدر الإمكان (حسب الأصوات المثبتة في المتصفح/النظام)
+let preferredVoiceMode = "auto"; // "auto" | "alt"
 
-    function loadArabicVoice() {
-      if (!("speechSynthesis" in window)) return;
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (!voices.length) return;
-      cachedArVoice =
-        voices.find((v) => /ar-DZ/i.test(v.lang)) ||
-        voices.find((v) => /ar-SA/i.test(v.lang)) ||
-        voices.find((v) => /^ar/i.test(v.lang)) ||
-        null;
-    }
+function pickVoice(voices) {
+  const arVoices = voices.filter((v) => /^ar/i.test(v.lang));
+  if (!arVoices.length) return voices[0] || null;
 
-    function warmUpSpeech() {
-      if (speechWarmedUp || !("speechSynthesis" in window)) return;
-      speechWarmedUp = true;
-      loadArabicVoice();
-      try {
-        const silent = new SpeechSynthesisUtterance("");
-        silent.volume = 0;
-        silent.rate = 10;
-        window.speechSynthesis.speak(silent);
-      } catch (_) {}
-    }
+  const nonFemale = arVoices.find(
+    (v) => !/female|woman|salma|laila|hoda|nahed|amira|mariam|zeina|fatima/i.test(v.name)
+  );
+  if (preferredVoiceMode === "alt" && arVoices.length > 1) {
+    return nonFemale || arVoices[1];
+  }
+  return (
+    nonFemale ||
+    arVoices.find((v) => /ar-DZ/i.test(v.lang)) ||
+    arVoices.find((v) => /ar-SA/i.test(v.lang)) ||
+    arVoices[0]
+  );
+}
 
-    function speakText(text, cardId) {
-      const cardEl = cardId ? document.getElementById(cardId) : null;
-      if (!("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-      } catch (_) {}
+function loadArabicVoice() {
+  if (!("speechSynthesis" in window)) return;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return;
+  cachedArVoice = pickVoice(voices);
+}
 
-      const utter = new SpeechSynthesisUtterance(text);
-      if (cachedArVoice) {
-        utter.voice = cachedArVoice;
-        utter.lang = cachedArVoice.lang;
-      } else {
-        utter.lang = "ar-SA";
-      }
-      utter.rate = 0.94;
-      utter.onstart = () => cardEl?.classList.add("speaking");
-      utter.onend = () => cardEl?.classList.remove("speaking");
-      utter.onerror = () => cardEl?.classList.remove("speaking");
-      window.speechSynthesis.speak(utter);
-    }
+function speakText(text, cardId, options = {}) {
+  const cardEl = cardId ? document.getElementById(cardId) : null;
+  if (!("speechSynthesis" in window)) return;
+
+  try {
+    window.speechSynthesis.cancel();
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+  } catch (_) {}
+
+  const utter = new SpeechSynthesisUtterance(text);
+  if (cachedArVoice) {
+    utter.voice = cachedArVoice;
+    utter.lang = cachedArVoice.lang;
+  } else {
+    utter.lang = "ar-SA";
+  }
+
+  // خفض طفيف للـ pitch باش يبعد عن الطابع الأنثوي الحاد (مع الحفاظ على وضوح النطق)
+  utter.pitch = options.pitch ?? (currentGender === "female" ? 1.05 : 0.82);
+  utter.rate = options.rate ?? 0.94;
+
+  utter.onstart = () => cardEl?.classList.add("speaking");
+  utter.onend = () => cardEl?.classList.remove("speaking");
+  utter.onerror = () => cardEl?.classList.remove("speaking");
+  window.speechSynthesis.speak(utter);
+}
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (m) => ({
