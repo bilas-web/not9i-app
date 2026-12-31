@@ -339,7 +339,7 @@
       <div class="grid-2" style="margin-top:14px;">
         <div class="field">
           <label>الجنس</label>
-          <select id="triageGender">
+          <select id="triageGender" onchange="setCurrentGender(this.value, true)">
             <option value="male">ذكر</option>
             <option value="female">أنثى</option>
           </select>
@@ -393,7 +393,7 @@
       <p style="margin:0 0 14px; text-align:center; color:var(--muted); font-size:0.92rem;">أدخل بريدك الإلكتروني وكلمة المرور</p>
       <div class="field">
         <label>البريد الإلكتروني</label>
-        <input type="email" id="loginEmail" autocomplete="email" placeholder="example@domain.com" />
+        <input type="email" id="loginEmail" autocomplete="email" placeholder="email@domain.com" />
       </div>
       <div class="field">
         <label>كلمة المرور</label>
@@ -422,7 +422,7 @@
       <div id="tabContent_main">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <h2 style="margin:0;">مرحباً بك</h2>
+            <h2 id="mainWelcomeTitle" style="margin:0;">مرحباً بك</h2>
             <span class="badge b-ok" style="direction:ltr;">@By bilas_web</span>
           </div>
           <p style="color:var(--muted); margin-top:8px;">اختر القسم المناسب من هنا أو من القائمة العلوية (☰).</p>
@@ -629,7 +629,7 @@
         { img: "./assets/chair.png", icon: "🪑", text: "كرسي" },
         { img: "./assets/bed.png", icon: "🛏️", text: "سرير" },
         { img: "./assets/window.png", icon: "🪟", text: "نافذة" },
-        { img: "./assets/mirror.png", icon: "🪞", text: "مِرْآة" },
+        { img: "./assets/mirror.png", icon: "🪞", text: "مرآة" },
         { img: "./assets/table.png", icon: "🪑", text: "طاولة" },
         { img: "./assets/port.png", icon: "🚪", text: "باب" },
         { img: "./assets/khzana.png", icon: "🗄️", text: "خزانة" },
@@ -708,6 +708,7 @@
     let selectedRole = "child";
     let currentUser = null;
     let currentUserRole = "child";
+    let currentGender = "male";
     let currentActiveTab = "main";
     let selectedLetterIndex = 0;
     let mediaRecorder = null;
@@ -717,7 +718,7 @@
     let previewUrl = null;
     let previewAudioEl = null;
     let splashDismissed = false;
-    let activeRecContext = { category: "letters", label: "حرف أ" };
+    let activeRecContext = { category: "letters", label: "أ" };
     let allRecordingsCache = [];
     let activeRecFilter = "all";
     let childrenRosterCache = [];
@@ -726,64 +727,146 @@
 
     let cachedArVoice = null;
     let speechWarmedUp = false;
+    let preferredVoiceMode = "auto"; // "auto" | "alt"
+
+    function normalizeArabicText(text) {
+      return String(text || "")
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    const GENDERED_LABELS = {
+      // المشاعر
+      "خجلان": { male: "خجلان", female: "خجلانة" },
+      "منزعج": { male: "منزعج", female: "منزعجة" },
+      "متحمس": { male: "متحمس", female: "متحمسة" },
+      "أنا متعب": { male: "أنا متعب", female: "أنا متعبة" },
+      "أنا بخير": { male: "أنا بخير", female: "أنا بخير" },
+      "يؤلمني": { male: "يؤلمني", female: "يؤلمني" },
+
+      // الاحتياجات والتفاعل الاجتماعي
+      "أنا جائع": { male: "أنا جائع", female: "أنا جائعة" },
+      "أريد ماء": { male: "أريد ماء", female: "أريد ماء" },
+      "أريد الحمام": { male: "أريد الحمام", female: "أريد الحمام" },
+      "ساعدني": { male: "ساعدني", female: "ساعديني" },
+      "آسف": { male: "آسف", female: "آسفة" },
+      "دوري أنا": { male: "دوري أنا", female: "دوري أنا" },
+
+      // عبارات التقييم والمتابعة والواجهة
+      "جيد": { male: "جيد", female: "جيدة" },
+      "متقن": { male: "متقن", female: "متقنة" },
+      "يتحسن": { male: "يتحسن", female: "تتحسن" },
+      "يحتاج تدريب": { male: "يحتاج تدريب", female: "تحتاج تدريب" },
+      "يحتاج متابعة مكثفة": { male: "يحتاج متابعة مكثفة", female: "تحتاج متابعة مكثفة" },
+      "مرحباً بك": { male: "مرحباً بك", female: "مرحباً بكِ" },
+      "المريض": { male: "المريض", female: "المريضة" }
+    };
+
+    function getGenderedText(text, gender = currentGender) {
+      const raw = String(text || "");
+      const entry = GENDERED_LABELS[raw] || GENDERED_LABELS[normalizeArabicText(raw)];
+      if (!entry) return raw;
+      return gender === "female" ? entry.female : entry.male;
+    }
+
+    function setCurrentGender(gender, rerender = true) {
+      currentGender = gender === "female" ? "female" : "male";
+      const selectEl = document.getElementById("triageGender");
+      if (selectEl && selectEl.value !== currentGender) selectEl.value = currentGender;
+      if (rerender) refreshGenderedUI();
+    }
+
+    function refreshGenderedUI() {
+      const welcomeEl = document.getElementById("mainWelcomeTitle");
+      if (welcomeEl) welcomeEl.textContent = getGenderedText("مرحباً بك");
+
+      renderCardGrid("numbersGrid", NUMBER_CARDS, "numCard", "numbers", "رقم ");
+      const activeAacTab = document.querySelector("#tabContent_aac .aac-tab-btn.active");
+      const activeCat = activeAacTab?.textContent?.includes("المشاعر")
+        ? "emotions"
+        : activeAacTab?.textContent?.includes("التفاعل")
+          ? "social"
+          : "needs";
+      renderAacCategory(activeCat, activeAacTab);
+      renderCardGrid("furnitureGrid", AAC_MAP.furniture, "furn", "furniture", "الأثاث: ");
+      renderCardGrid("kitchenwareGrid", AAC_MAP.kitchenware, "kitch", "kitchenware", "الأواني: ");
+      renderCardGrid("clothesGrid", AAC_MAP.clothes, "cloth", "clothes", "الألبسة: ");
+      renderCardGrid("foodGrid", AAC_MAP.food, "food", "food", "المأكولات: ");
+      renderRecordingsList();
+      renderEvaluationsBox();
+      if (isClinicianRole(currentUserRole) && activeViewedChildId) {
+        renderDossierRecordingsGroups();
+      }
+    }
 
     function isClinicianRole(role) {
       return role === "specialist" || role === "diagnostician";
     }
-    // تفضيل صوت غير أنثوي قدر الإمكان (حسب الأصوات المثبتة في المتصفح/النظام)
-let preferredVoiceMode = "auto"; // "auto" | "alt"
 
-function pickVoice(voices) {
-  const arVoices = voices.filter((v) => /^ar/i.test(v.lang));
-  if (!arVoices.length) return voices[0] || null;
+    function pickVoice(voices) {
+      const arVoices = voices.filter((v) => /^ar/i.test(v.lang));
+      if (!arVoices.length) return voices[0] || null;
 
-  const nonFemale = arVoices.find(
-    (v) => !/female|woman|salma|laila|hoda|nahed|amira|mariam|zeina|fatima/i.test(v.name)
-  );
-  if (preferredVoiceMode === "alt" && arVoices.length > 1) {
-    return nonFemale || arVoices[1];
-  }
-  return (
-    nonFemale ||
-    arVoices.find((v) => /ar-DZ/i.test(v.lang)) ||
-    arVoices.find((v) => /ar-SA/i.test(v.lang)) ||
-    arVoices[0]
-  );
-}
+      const nonFemale = arVoices.find(
+        (v) => !/female|woman|salma|laila|hoda|nahed|amira|mariam|zeina|fatima/i.test(v.name)
+      );
+      if (preferredVoiceMode === "alt" && arVoices.length > 1) {
+        return nonFemale || arVoices[1];
+      }
+      return (
+        nonFemale ||
+        arVoices.find((v) => /ar-DZ/i.test(v.lang)) ||
+        arVoices.find((v) => /ar-SA/i.test(v.lang)) ||
+        arVoices[0]
+      );
+    }
 
-function loadArabicVoice() {
-  if (!("speechSynthesis" in window)) return;
-  const voices = window.speechSynthesis.getVoices() || [];
-  if (!voices.length) return;
-  cachedArVoice = pickVoice(voices);
-}
+    function loadArabicVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+      cachedArVoice = pickVoice(voices);
+    }
 
-function speakText(text, cardId, options = {}) {
-  const cardEl = cardId ? document.getElementById(cardId) : null;
-  if (!("speechSynthesis" in window)) return;
+    function warmUpSpeech() {
+      if (speechWarmedUp || !("speechSynthesis" in window)) return;
+      speechWarmedUp = true;
+      loadArabicVoice();
+      try {
+        const silent = new SpeechSynthesisUtterance(" ");
+        silent.volume = 0;
+        silent.rate = 10;
+        window.speechSynthesis.speak(silent);
+      } catch (_) {}
+    }
 
-  try {
-    window.speechSynthesis.cancel();
-    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-  } catch (_) {}
+    function speakText(text, cardId, options = {}) {
+      const cardEl = cardId ? document.getElementById(cardId) : null;
+      if (!("speechSynthesis" in window)) return;
 
-  const utter = new SpeechSynthesisUtterance(text);
-  if (cachedArVoice) {
-    utter.voice = cachedArVoice;
-    utter.lang = cachedArVoice.lang;
-  } else {
-    utter.lang = "ar-SA";
-  }
+      try {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      } catch (_) {}
 
-  // خفض طفيف للـ pitch باش يبعد عن الطابع الأنثوي الحاد (مع الحفاظ على وضوح النطق)
-  utter.pitch = options.pitch ?? (currentGender === "female" ? 1.05 : 0.82);
-  utter.rate = options.rate ?? 0.94;
+      const spoken = getGenderedText(text);
+      const utter = new SpeechSynthesisUtterance(spoken);
+      if (cachedArVoice) {
+        utter.voice = cachedArVoice;
+        utter.lang = cachedArVoice.lang;
+      } else {
+        utter.lang = "ar-SA";
+      }
 
-  utter.onstart = () => cardEl?.classList.add("speaking");
-  utter.onend = () => cardEl?.classList.remove("speaking");
-  utter.onerror = () => cardEl?.classList.remove("speaking");
-  window.speechSynthesis.speak(utter);
-}
+      utter.pitch = options.pitch ?? (currentGender === "female" ? 1.05 : 0.82);
+      utter.rate = options.rate ?? 0.94;
+
+      utter.onstart = () => cardEl?.classList.add("speaking");
+      utter.onend = () => cardEl?.classList.remove("speaking");
+      utter.onerror = () => cardEl?.classList.remove("speaking");
+      window.speechSynthesis.speak(utter);
+    }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (m) => ({
@@ -857,7 +940,7 @@ function speakText(text, cardId, options = {}) {
         <div class="rec-item" style="margin-top:0; margin-bottom:10px;">
           <div class="rec-row">
             <div>
-              <strong>${escapeHtml(ev.status || "ملاحظة")}</strong>
+              <strong>${escapeHtml(getGenderedText(ev.status || "ملاحظة"))}</strong>
               <span class="badge b-ok" style="margin-right:6px;">${Number(ev.mastered_letters) || 0}/28</span>
               <div class="rec-meta">${ev.created_at ? new Date(ev.created_at).toLocaleString("ar-DZ") : ""}</div>
             </div>
@@ -953,7 +1036,7 @@ function speakText(text, cardId, options = {}) {
 
     function mountRecorders() {
       const slots = [
-        { id: "recorderSlot_letters", category: "letters", label: "حرف " + LETTERS[selectedLetterIndex] },
+        { id: "recorderSlot_letters", category: "letters", label: LETTERS[selectedLetterIndex] },
         { id: "recorderSlot_numbers", category: "numbers", label: "رقم واحد" },
         { id: "recorderSlot_aac", category: "aac", label: "AAC: أريد ماء" },
         { id: "recorderSlot_furniture", category: "furniture", label: "الأثاث: كرسي" },
@@ -1023,14 +1106,15 @@ function speakText(text, cardId, options = {}) {
         const div = document.createElement("div");
         div.className = "aac-card";
         div.id = prefix + "_" + idx;
+        const displayText = getGenderedText(c.text);
         const mediaHtml = c.img
-          ? `<img src="${escapeHtml(c.img)}" alt="${escapeHtml(c.text)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><span style="display:none;">${escapeHtml(c.icon || "")}</span>`
+          ? `<img src="${escapeHtml(c.img)}" alt="${escapeHtml(displayText)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><span style="display:none;">${escapeHtml(c.icon || "")}</span>`
           : `<span>${escapeHtml(c.icon || "")}</span>`;
-        div.innerHTML = `${mediaHtml}<strong>${escapeHtml(c.text)}</strong>`;
+        div.innerHTML = `${mediaHtml}<strong>${escapeHtml(displayText)}</strong>`;
         div.onclick = () => {
           warmUpSpeech();
-          setRecTarget(category, labelPrefix + c.text);
-          speakText(c.text, div.id);
+          setRecTarget(category, labelPrefix + displayText);
+          speakText(displayText, div.id);
         };
         el.appendChild(div);
       });
@@ -1074,19 +1158,13 @@ function speakText(text, cardId, options = {}) {
           selectedLetterIndex = i;
           document.getElementById("selectedLetterLabel").textContent = letter;
           document.querySelectorAll("#lettersGrid .letter-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
-          setRecTarget("letters", "حرف " + letter);
+          setRecTarget("letters", letter);
           speakText(letter, btn.id);
-          
         };
         lettersGrid.appendChild(btn);
       });
 
-      renderCardGrid("numbersGrid", NUMBER_CARDS, "numCard", "numbers", "رقم ");
-      renderAacCategory("needs", document.querySelector("#tabContent_aac .aac-tab-btn"));
-      renderCardGrid("furnitureGrid", AAC_MAP.furniture, "furn", "furniture", "الأثاث: ");
-      renderCardGrid("kitchenwareGrid", AAC_MAP.kitchenware, "kitch", "kitchenware", "الأواني: ");
-      renderCardGrid("clothesGrid", AAC_MAP.clothes, "cloth", "clothes", "الألبسة: ");
-      renderCardGrid("foodGrid", AAC_MAP.food, "food", "food", "المأكولات: ");
+      refreshGenderedUI();
       mountRecorders();
     }
 
@@ -1107,20 +1185,26 @@ function speakText(text, cardId, options = {}) {
     }
 
     function goToTriageStep3() {
+      setCurrentGender(document.getElementById("triageGender")?.value || "male", true);
       showSection("triageStep3");
     }
 
     async function resolveUserRole(user) {
       let role = user?.user_metadata?.role || selectedRole || "child";
+      if (user?.user_metadata?.gender) setCurrentGender(user.user_metadata.gender, false);
+
       if (sb && user?.id) {
         try {
-          const { data } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
+          const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
           if (data?.role) role = data.role;
+          if (data?.gender) setCurrentGender(data.gender, false);
         } catch (_) {}
       }
+
       currentUserRole = role;
       applyRoleUI();
-      await loadEvaluations(user?.id || null);
+      refreshGenderedUI();
+      await loadEvaluations(activeViewedChildId || user?.id || null);
     }
 
     function applyRoleUI() {
@@ -1128,7 +1212,8 @@ function speakText(text, cardId, options = {}) {
       const roleLabels = {
         child: "👶 حساب طفل",
         parent: "👪 حساب ولي أمر",
-        specialist: "🩺 أخصائي أرطوفونيا"
+        specialist: "🩺 أخصائي أرطوفونيا",
+        diagnostician: "🩺 مشخص لغوي"
       };
 
       const hdrSub = document.getElementById("hdrSub");
@@ -1195,9 +1280,11 @@ function speakText(text, cardId, options = {}) {
 
     async function selectPatientTile(childId) {
       activeViewedChildId = childId;
+      const child = childrenRosterCache.find((c) => String(c.id) === String(childId));
+      if (child?.gender) setCurrentGender(child.gender, false);
+
       loadChildrenRoster();
 
-      const child = childrenRosterCache.find((c) => String(c.id) === String(childId));
       const dossier = document.getElementById("patientDossierBox");
       if (dossier) dossier.classList.remove("hidden");
 
@@ -1206,22 +1293,31 @@ function speakText(text, cardId, options = {}) {
         `${child?.age ? `العمر: ${child.age} سنوات` : ""}${child?.age && child?.diagnosis ? " — " : ""}${child?.diagnosis || ""}`;
 
       await Promise.all([loadRecordings(childId), loadEvaluations(childId)]);
-      renderDossierRecordingsGroups();
+      refreshGenderedUI();
     }
 
-    function renderDossierRecordingsGroups() {
+    function renderDossierRecordingsGroups(queryErrorMsg = "", signedErrors = 0) {
       const wrap = document.getElementById("dossierRecordingsGroups");
       const countBadge = document.getElementById("dossierChildRecCount");
       if (!wrap) return;
 
       if (countBadge) countBadge.textContent = `${allRecordingsCache.length} تسجيل`;
 
+      if (queryErrorMsg) {
+        wrap.innerHTML = `<div class="dossier-group"><p style="color:var(--danger);">خطأ RLS في التسجيلات: ${escapeHtml(queryErrorMsg)}</p></div>`;
+        return;
+      }
+
       if (!allRecordingsCache.length) {
         wrap.innerHTML = `<div class="dossier-group"><p style="color:var(--muted);">لا توجد تسجيلات صوتية لهذا الطفل بعد.</p></div>`;
         return;
       }
 
-      wrap.innerHTML = CAT_ORDER.map((cat) => {
+      const hint = signedErrors > 0
+        ? `<p class="rec-meta" style="color:var(--warn);">بعض التسجيلات بلا رابط صوت بسبب صلاحيات Storage.</p>`
+        : "";
+
+      wrap.innerHTML = hint + CAT_ORDER.map((cat) => {
         const items = allRecordingsCache.filter((r) => r.category === cat);
         if (!items.length) return "";
         return `
@@ -1231,12 +1327,12 @@ function speakText(text, cardId, options = {}) {
               <div class="rec-item">
                 <div class="rec-row">
                   <div>
-                    <strong>${escapeHtml(r.letter || "تسجيل")}</strong>
+                    <strong>${escapeHtml(getGenderedText(r.letter || "تسجيل"))}</strong>
                     <div class="rec-meta">${r.created_at ? new Date(r.created_at).toLocaleString("ar-DZ") : ""}</div>
                   </div>
                   <button type="button" class="btn-danger btn-sm" onclick="deleteRecording('${escapeHtml(String(r.id))}', '${escapeHtml(r.storage_path || "")}', ${Boolean(r.isLocal)})">🗑️ حذف</button>
                 </div>
-                ${r.audioUrl ? `<audio controls src="${escapeHtml(r.audioUrl)}" style="width:100%; margin-top:8px;"></audio>` : ""}
+                ${r.audioUrl ? `<audio controls src="${escapeHtml(r.audioUrl)}" style="width:100%; margin-top:8px;"></audio>` : `<div class="rec-meta" style="color:var(--danger); margin-top:6px;">تعذر توليد رابط الصوت.</div>`}
               </div>
             `).join("")}
           </div>
@@ -1326,7 +1422,7 @@ function speakText(text, cardId, options = {}) {
       if (isClinicianRole(currentUserRole)) return;
       if (activeRecContext.category !== category) {
         const fallback = {
-          letters: "حرف " + LETTERS[selectedLetterIndex],
+          letters: LETTERS[selectedLetterIndex],
           numbers: "رقم واحد",
           aac: "AAC: أريد ماء",
           furniture: "الأثاث: كرسي",
@@ -1435,7 +1531,6 @@ function speakText(text, cardId, options = {}) {
     }
 
     function inferCategoryFromLabel(label = "") {
-      if (label.startsWith("حرف ")) return "letters";
       if (label.startsWith("رقم ")) return "numbers";
       if (label.startsWith("AAC:")) return "aac";
       if (label.startsWith("الأثاث:")) return "furniture";
@@ -1449,20 +1544,38 @@ function speakText(text, cardId, options = {}) {
       const box = document.getElementById("childRecordingsList");
       if (box) box.innerHTML = "جاري تحميل التسجيلات...";
 
-      const ownerId = targetChildId || activeViewedChildId || currentUser?.id;
+      const ownerId = isClinicianRole(currentUserRole)
+        ? (targetChildId || activeViewedChildId)
+        : (targetChildId || activeViewedChildId || currentUser?.id);
+
+      if (!ownerId) {
+        allRecordingsCache = [];
+        if (box) box.innerHTML = `<p style="color:var(--muted);">اختر طفلاً من قائمة الملفات لعرض تسجيلاته.</p>`;
+        if (isClinicianRole(currentUserRole)) renderDossierRecordingsGroups();
+        return;
+      }
+
       const items = [];
-      if (ownerId && sb) {
+      let queryErrorMsg = "";
+      let signedErrors = 0;
+
+      if (sb) {
         const { data, error } = await sb
           .from("recordings")
           .select("*")
           .eq("child_id", ownerId)
           .order("created_at", { ascending: false });
 
-        if (!error && Array.isArray(data)) {
+        if (error) {
+          queryErrorMsg = error.message;
+        } else if (Array.isArray(data)) {
           for (const row of data) {
             let audioUrl = "";
             if (row.storage_path) {
-              const { data: signed } = await sb.storage.from(AUDIO_BUCKET).createSignedUrl(row.storage_path, 3600);
+              const { data: signed, error: signErr } = await sb.storage
+                .from(AUDIO_BUCKET)
+                .createSignedUrl(row.storage_path, 3600);
+              if (signErr || !signed?.signedUrl) signedErrors++;
               audioUrl = signed?.signedUrl || "";
             }
             items.push({
@@ -1475,10 +1588,13 @@ function speakText(text, cardId, options = {}) {
         }
       }
 
-      const localRows = (!ownerId || ownerId === currentUser?.id) ? readLocalRecordings() : [];
+      const localRows = (!isClinicianRole(currentUserRole) && ownerId === currentUser?.id)
+        ? readLocalRecordings()
+        : [];
+
       allRecordingsCache = [...items, ...localRows];
-      renderRecordingsList();
-      if (isClinicianRole(currentUserRole)) renderDossierRecordingsGroups();
+      renderRecordingsList(queryErrorMsg, signedErrors);
+      if (isClinicianRole(currentUserRole)) renderDossierRecordingsGroups(queryErrorMsg, signedErrors);
     }
 
     function filterRecordings(cat, btn) {
@@ -1488,24 +1604,33 @@ function speakText(text, cardId, options = {}) {
       renderRecordingsList();
     }
 
-    function renderRecordingsList() {
+    function renderRecordingsList(queryErrorMsg = "", signedErrors = 0) {
       const box = document.getElementById("childRecordingsList");
       if (!box) return;
+
+      if (queryErrorMsg) {
+        box.innerHTML = `<p style="color:var(--danger);">تعذر قراءة التسجيلات من قاعدة البيانات (تحقق من RLS): ${escapeHtml(queryErrorMsg)}</p>`;
+        return;
+      }
 
       const filtered = activeRecFilter === "all"
         ? allRecordingsCache
         : allRecordingsCache.filter((r) => r.category === activeRecFilter);
 
+      const hint = signedErrors > 0
+        ? `<div class="rec-meta" style="color:var(--warn); margin-bottom:8px;">تنبيه: تعذر توليد روابط بعض الملفات من Storage (راجع سياسة SELECT على باكت recordings).</div>`
+        : "";
+
       if (!filtered.length) {
-        box.innerHTML = `<p style="color:var(--muted);">لا توجد تسجيلات في هذا القسم حالياً.</p>`;
+        box.innerHTML = `${hint}<p style="color:var(--muted);">لا توجد تسجيلات في هذا القسم حالياً.</p>`;
         return;
       }
 
-      box.innerHTML = filtered.map((r) => `
+      box.innerHTML = hint + filtered.map((r) => `
         <div class="rec-item">
           <div class="rec-row">
             <div>
-              <strong>${escapeHtml(r.letter || "تسجيل")}</strong>
+              <strong>${escapeHtml(getGenderedText(r.letter || "تسجيل"))}</strong>
               <span class="badge b-ok" style="margin-right:6px;">${escapeHtml(CAT_NAMES[r.category] || "عام")}</span>
               <div class="rec-meta">${r.created_at ? new Date(r.created_at).toLocaleString("ar-DZ") : ""}</div>
             </div>
@@ -1595,11 +1720,42 @@ function speakText(text, cardId, options = {}) {
       await loadEvaluations(childId);
     }
 
-    async function loadEvaluations(targetChildId = null) {
+    function renderEvaluationsBox() {
       const box = document.getElementById("childEvaluationsBox");
       const progressText = document.getElementById("progressText");
       const progressBar = document.getElementById("progressBar");
+      if (!box) return;
 
+      if (!latestEvaluationsCache.length) {
+        if (progressText) progressText.textContent = "نسبة الإتقان: 0% (0/28)";
+        if (progressBar) progressBar.style.width = "0%";
+        box.innerHTML = `<p style="color:var(--muted);">لم يضف الأخصائي تقييماً بعد.</p>`;
+        return;
+      }
+
+      const latest = latestEvaluationsCache[0];
+      const mastered = Math.max(0, Math.min(28, Number(latest.mastered_letters) || 0));
+      const pct = Math.round((mastered / 28) * 100);
+      const latestStatus = getGenderedText(latest.status || "");
+      if (progressText) progressText.textContent = `نسبة الإتقان: ${pct}% (${mastered}/28)${latestStatus ? ` — ${latestStatus}` : ""}`;
+      if (progressBar) progressBar.style.width = pct + "%";
+
+      box.innerHTML = latestEvaluationsCache.map((ev) => `
+        <div class="rec-item">
+          <div class="rec-row">
+            <div>
+              <strong>${escapeHtml(getGenderedText(ev.status || "تقييم"))}</strong>
+              <span class="badge b-ok" style="margin-right:6px;">${Number(ev.mastered_letters) || 0}/28</span>
+              <div class="rec-meta">${ev.created_at ? new Date(ev.created_at).toLocaleString("ar-DZ") : ""}</div>
+            </div>
+            ${isClinicianRole(currentUserRole) ? `<button type="button" class="btn-danger btn-sm" onclick="deleteEvaluation('${escapeHtml(String(ev.id))}', ${Boolean(ev.isLocal)})">🗑️ حذف</button>` : ""}
+          </div>
+          <p style="margin:8px 0 0;">${escapeHtml(ev.note || "بدون ملاحظة")}</p>
+        </div>
+      `).join("");
+    }
+
+    async function loadEvaluations(targetChildId = null) {
       const ownerId = targetChildId || activeViewedChildId || currentUser?.id || "";
       const list = [];
 
@@ -1617,37 +1773,9 @@ function speakText(text, cardId, options = {}) {
       }
 
       const localRows = readLocalEvaluations().filter((r) => !ownerId || r.child_id === ownerId);
-      const merged = [...list, ...localRows];
-      latestEvaluationsCache = merged;
+      latestEvaluationsCache = [...list, ...localRows];
       updateUnreadBadge();
-
-      if (!box) return;
-
-      if (merged.length) {
-        const latest = merged[0];
-        const mastered = Math.max(0, Math.min(28, Number(latest.mastered_letters) || 0));
-        const pct = Math.round((mastered / 28) * 100);
-        if (progressText) progressText.textContent = `نسبة الإتقان: ${pct}% (${mastered}/28) — ${latest.status || ""}`;
-        if (progressBar) progressBar.style.width = pct + "%";
-
-        box.innerHTML = merged.map((ev) => `
-          <div class="rec-item">
-            <div class="rec-row">
-              <div>
-                <strong>${escapeHtml(ev.status || "تقييم")}</strong>
-                <span class="badge b-ok" style="margin-right:6px;">${Number(ev.mastered_letters) || 0}/28</span>
-                <div class="rec-meta">${ev.created_at ? new Date(ev.created_at).toLocaleString("ar-DZ") : ""}</div>
-              </div>
-              ${isClinicianRole(currentUserRole) ? `<button type="button" class="btn-danger btn-sm" onclick="deleteEvaluation('${escapeHtml(String(ev.id))}', ${Boolean(ev.isLocal)})">🗑️ حذف</button>` : ""}
-            </div>
-            <p style="margin:8px 0 0;">${escapeHtml(ev.note || "بدون ملاحظة")}</p>
-          </div>
-        `).join("");
-      } else {
-        if (progressText) progressText.textContent = "نسبة الإتقان: 0% (0/28)";
-        if (progressBar) progressBar.style.width = "0%";
-        box.innerHTML = `<p style="color:var(--muted);">لم يضف الأخصائي تقييماً بعد.</p>`;
-      }
+      renderEvaluationsBox();
     }
 
     async function deleteEvaluation(id, isLocal) {
